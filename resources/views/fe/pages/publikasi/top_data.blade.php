@@ -1,0 +1,59 @@
+<div class="grid grid-cols-1 **lg:grid-cols-2** gap-10 p-0">
+    @foreach ($items as $item)
+        <div
+            class="bg-[#E7EEF8] rounded-xl overflow-hidden p-4 flex flex-col lg:flex-row items-start relative transition-all duration-300">
+
+            {{-- Bagian Kiri: Gambar (Perbaikan: Menggunakan Rasio Aspek Tetap dan Tinggi Seragam) --}}
+            <div
+                class="w-full lg:w-2/5 flex-shrink-0 
+                aspect-video sm:aspect-[4/3] lg:aspect-auto 
+                lg:h-80 xl:h-90 **lg:h-32 xl:h-40** rounded-lg overflow-hidden mb-4 lg:mb-0 lg:mr-6">
+
+                <img src="{{ asset('uploads/topsecret/' . $item->thumbnail) }}" alt="{{ $item->judul }}"
+                    class="object-cover w-full h-full">
+            </div>
+
+            {{-- Bagian Kanan: Detail & Tombol (Sisa kode tidak diubah, namun dijamin tingginya fleksibel) --}}
+            <div class="flex-grow flex flex-col justify-between w-full lg:w-3/5 relative h-full">
+
+                {{-- Detail (Kategori, Judul, Tanggal/Waktu) --}}
+                <div class="flex flex-col items-start">
+                    {{-- Kategori --}}
+                    <span
+                        class="inline-block bg-white capitalize px-3 py-1 text-sm font-medium text-gray-900 border border-gray-900 rounded-full mb-3 self-start">
+                        Top Secret
+                    </span>
+
+                    {{-- Judul --}}
+                    <h3 class="text-lg font-semibold text-gray-900 mb-1">
+                        <a href="{{ route('publikasi.diskusi.detail', $item->slug) }}"
+                            class="hover:text-gray-600">{{ $item->judul }}</a>
+                    </h3>
+
+                    {{-- Tanggal & Waktu --}}
+                    <p class="text-sm text-gray-500">
+                        {{ dateTimeIndo($item->created_at) }}
+                    </p>
+                </div>
+
+                {{-- Tombol Lanjut (Panah Kanan) --}}
+                <a href="{{ route('publikasi.top.detail', $item->slug) }}"
+                    class="w-8 h-8 flex items-center justify-center bg-white border-2 border-black rounded-full text-black hover:bg-black hover:text-white transition-colors mt-4 self-end 
+                    lg:absolute lg:bottom-4 lg:right-4 lg:mt-0 lg:self-auto">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    @endforeach
+</div>
+@if ($items->isEmpty())
+    <div class="flex flex-col items-center justify-center h-80">
+        <img src="{{ asset('assets-fe') }}/images-new/anri/not_found.png" alt="">
+
+        <div class="text-sm text-gray-400">Data tidak ditemukan</div>
+    </div>
+@endif

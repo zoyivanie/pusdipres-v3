@@ -1,0 +1,86 @@
+/*
+|-------------------------------------------------------------------------------
+| Tailwind CSS Directives
+|-------------------------------------------------------------------------------
+| Tiga baris ini wajib ada untuk mengaktifkan Tailwind CSS.
+*/
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+|-------------------------------------------------------------------------------
+| Custom CSS
+|-------------------------------------------------------------------------------
+| Tambahkan semua CSS kustom Anda (selain Tailwind) di bawah baris ini.
+*/
+
+/*
+=========================================================
+CSS CUSTOM TAB UTAMA (LEVEL 1)
+=========================================================
+*/
+.main-tab-btn {
+    /* Membuat div bertindak seperti tombol tab */
+    padding: 0.75rem 1.5rem;
+    /* px-6 py-3 */
+    text-align: center;
+    flex-grow: 1;
+    /* Membuat tombol membagi ruang secara merata */
+    cursor: pointer;
+    color: #008bd2;
+    /* text-gray-600 */
+    transition: all 0.15s ease-in-out;
+    border-right: 1px solid #008bd2;
+    /* Opsional: pemisah antar tab */
+}
+
+.main-tab-btn:last-child {
+    border-right: none;
+}
+
+.main-tab-btn:hover {
+    background-color: #eff6ff;
+    /* hover:bg-blue-50 */
+    /* hover:text-blue-700 */
+}
+
+.main-tab-btn.active {
+    background-color: #d9eff8;
+    /* bg-blue-600 */
+    color: #008bd2;
+    /* text-white */
+    font-weight: 600;
+}
+
+/*
+=========================================================
+CSS CUSTOM NESTED TAB (LEVEL 2)
+=========================================================
+*/
+
+/* === DEFAULT: TAB TIDAK AKTIF === */
+.sub-tab-btn {
+    @apply cursor-pointer px-4 py-4 rounded-t-lg text-base text-gray-500 transition duration-200 ease-in-out;
+    /* Tambahkan garis bottom tipis agar ada pemisah dari konten */
+    border-bottom: 1px solid transparent;
+}
+
+/* === HOVER: SAAT KURSOR DI ATAS TAB === */
+.sub-tab-btn:hover:not(.active) {
+    /* Teks lebih gelap saat hover */
+    @apply text-gray-700 bg-gray-100;
+}
+
+/* === ACTIVE: TAB YANG SEDANG TERPILIH === */
+.sub-tab-btn.active {
+    /* Menambahkan Latar Belakang Abu-abu Terang (gray-50) */
+    @apply bg-gray-100 font-semibold text-gray-700;
+}
+
+/* Gaya kustom untuk menambahkan asterisk merah wajib diisi */
+.required-label::after {
+    content: "*";
+    color: red;
+    font-weight: normal;
+}

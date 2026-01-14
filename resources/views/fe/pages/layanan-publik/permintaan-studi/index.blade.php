@@ -1,0 +1,127 @@
+@extends('fe.home2')
+@section('custom-css')
+    {!! RecaptchaV3::initJs() !!}
+@endsection
+@section('content')
+    @include('include.partial.modal_notif')
+    <section id="main-section" class="main-section">
+        <div class="bg-white mb-[100px]">
+
+            <div class="flex items-center p-4">
+                <a href="/">
+                    <svg class="w-6 h-6 text-gray-800 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                </a>
+                <h1 class="ml-4 text-xl font-semibold text-gray-800">Permintaan Studi</h1>
+            </div>
+
+            <div class="flex flex-col items-center justify-center p-6 text-center">
+                @if (!Auth::check())
+                    <div class="p-2 mb-8 bg-red-500 rounded-full">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                            </path>
+                        </svg>
+                    </div>
+                    <p class="mb-10 text-xl font-medium text-gray-600">
+                        Mohon daftar/masuk ke akunmu terlebih dahulu <br>sebelum mengajukan permintaan studi
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="/register"
+                            class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl
+                                            border !border-black hover:bg-white hover:!text-black hover:border-black
+                                            transition duration-200 focus:outline-none mr-2">
+                            Daftar
+                        </a>
+                        <a href="/login"
+                            class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl
+                                            border !border-black hover:bg-white hover:!text-black hover:border-black
+                                            transition duration-200 focus:outline-none">
+                            Login
+                        </a>
+                    </div>
+                @else
+                    <div class="relative w-full px-8">
+                        <h2 class="text-lg font-semibold text-gray-800 mb-4 text-left">Keperluan Studi</h2>
+
+                        <form action="{{ route('layanan.publik.permintaan-studi.store') }}" method="POST"
+                            id="form_permintaan_studi" class="flex flex-col md:flex-row items-start md:items-end gap-4">
+                            @csrf
+                            @honeypot
+
+                            <div class="w-full lg:max-w-xs flex flex-col">
+
+                                @if (session('success'))
+                                    <div class="p-3 mb-4 text-sm text-green-700 bg-green-100 rounded-lg border border-green-200"
+                                        role="alert">
+                                        <strong>Sukses!</strong> Permintaan telah terkirim.
+                                        <div>Kami akan segera menghubungi Anda. Pastikan kontak Anda aktif.</div>
+                                    </div>
+                                @endif
+
+                                @if (session('error') || $errors->any())
+                                    <div class="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg border border-red-200"
+                                        role="alert">
+                                        <strong>Gagal!</strong> Mohon pilih keperluan studi terlebih dahulu.
+                                    </div>
+                                @endif
+
+                                <div class="relative">
+                                    <select
+                                        class="w-full text-sm px-4 py-3 border @error('keperluan_studi') border-red-500 @else border-gray-300 @enderror rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-black"
+                                        name="keperluan_studi" id="keperluan_studi">
+                                        <option value="">Pilih</option>
+                                        <option value="essay">Essay</option>
+                                        <option value="jurnal">Jurnal</option>
+                                        <option value="skripsi">Skripsi</option>
+                                        <option value="tesis">Tesis</option>
+                                        <option value="disertasi">Disertasi</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl border border-black hover:bg-white hover:text-black transition duration-200 focus:outline-none mb-[2px]">
+                                Kirim
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+@endsection
+
+@push('custome-scripts')
+    <script>
+        // --- FUNGSI MODAL NOTIF (DIBIARKAN) ---
+        function openNotifModal(message) {
+            const modal = document.getElementById('notifModal');
+            const modalMessageElement = document.getElementById('modal-message');
+
+            const displayMessage = message || 'Maaf, Daftarkan akunmu dahulu ya sebelum membuat jadwal kunjungan.';
+
+            if (modalMessageElement) {
+                modalMessageElement.innerHTML = displayMessage;
+            }
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeNotifModal() {
+            const modal = document.getElementById('notifModal');
+
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+    </script>
+@endpush

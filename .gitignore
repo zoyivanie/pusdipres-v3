@@ -1,0 +1,42 @@
+# Node / NPM
+/node_modules
+/npm-debug.log
+/yarn-error.log
+
+# Laravel & Lumen
+/vendor
+/public/build
+/public/hot
+/public/storage
+
+# Storage / Cache / Logs (keep .gitignore in folders)
+storage/*
+!/storage/.gitignore
+storage/*.key
+/storage/pail
+
+# Environment files
+.env
+.env.backup
+.env.production
+
+# Laravel 4 specific
+bootstrap/compiled.php
+app/storage/
+
+# Homestead
+Homestead.yaml
+Homestead.json
+/.vagrant
+
+# IDE / Editor / Tools
+/.idea
+/.fleet
+env/.vscode
+
+# PHPUnit cache
+.phpunit.result.cache
+
+# PHPactor / Composer / Auth
+.phpactor.json
+auth.json

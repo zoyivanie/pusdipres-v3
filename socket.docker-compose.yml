@@ -1,0 +1,14 @@
+version: "2"
+
+services:
+  r-sea:
+    build:
+      context: .
+      dockerfile: socket.Dockerfile
+    networks:
+      - r-sea
+    ports:
+      - "0.0.0.0:8333:2000"
+networks:
+  r-sea:
+    external: true

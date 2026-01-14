@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  db-presidenpedia:
+    image: mysql:latest
+    container_name: db-presidenpedia
+    environment:
+      MYSQL_ROOT_PASSWORD: iniPasswordR4h4s14
+      MYSQL_DATABASE: p-app
+      MYSQL_USER: p-app
+      MYSQL_PASSWORD: iniPasswordR4h4s14
+    ports:
+      - "8036:3306"
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+      - ./mysql_custom.cnf:/etc/mysql/conf.d/custom.cnf
+    restart: unless-stopped
