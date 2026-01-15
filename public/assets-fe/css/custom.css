@@ -1,0 +1,246 @@
+/* ----------------------------------------------------------------
+	Custom CSS
+
+	Add all your Custom Styled CSS here for New Styles or
+	Overwriting Default Theme Styles for Better Handling Updates
+-----------------------------------------------------------------*/
+
+:root {
+    --primary-color: 43, 43, 94;
+    --primary-color-light: 64, 64, 110;
+}
+
+* {
+	font-family: "Poppins", sans-serif !important;
+}
+.montserrat {
+	font-family: "Montserrat", sans-serif;
+}
+.custom-left-arrow {
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #4B4B4D;
+	border-radius: 100% !important;
+	top: auto !important;
+	bottom: 20% !important;
+	right: 165px !important;
+	left: auto !important;
+}
+.custom-right-arrow {
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #026CB8;
+	border-radius: 100% !important;
+	top: auto !important;
+	bottom: 20% !important;
+	right: 120px !important;
+	left: auto !important;
+}
+.menu-container {
+	border-right: 0 !important;
+}
+.menu-item {
+	border-top: 0 !important;
+}
+.menu-link {
+    font-size: 0.75rem !important;
+}
+.menu-item-btn {
+	display: none;
+}
+section {
+	padding: 100px 0;
+}
+.section-title {
+	font-size: 2rem;
+	font-weight: 700;
+}
+.card-publication {
+	margin-bottom: 24px;
+}
+.c-btn-prev {
+	width: 36px !important;
+	height: 36px !important;
+	background-color: #6F7071 !important;
+	border-radius: 36px !important;
+}
+.c-btn-next {
+	width: 36px !important;
+	height: 36px !important;
+	background-color: #34ACE0 !important;
+	border-radius: 36px !important;
+}
+
+#carouselMultiItemExample {
+	.c-btn-prev {
+		margin-left: -64px !important;
+	}
+	.c-btn-next {
+		margin-right: -64px !important;
+	}
+}
+
+.fc-next-button, .fc-prev-button {
+    background-color: rgb(var(--primary-color)) !important;
+}
+
+.fc-next-button:hover, .fc-prev-button:hover {
+    background-color: rgb(var(--primary-color-light)) !important;
+}
+
+#konten-tabs {
+    .nav-link {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    #nested-tab .nav-link {
+        font-size: 0.8rem;
+    }
+}
+
+.horizontal-timeline .items {
+    border-top: 3px solid #e9ecef;
+  }
+
+  .horizontal-timeline .items .items-list {
+    display: block;
+    position: relative;
+    text-align: center;
+    padding-top: 70px;
+    margin-right: 0;
+  }
+
+  .horizontal-timeline .items .items-list:before {
+    content: "";
+    position: absolute;
+    height: 36px;
+    border-right: 2px dashed #dee2e6;
+    top: 0;
+  }
+
+  .horizontal-timeline .items .items-list .event-date {
+    position: absolute;
+    top: 36px;
+    left: 0;
+    right: 0;
+    width: 75px;
+    margin: 0 auto;
+    font-size: 0.9rem;
+    padding-top: 8px;
+    cursor: pointer;
+  }
+
+  .card-timeline {
+    background-color: #4B4B4D;
+    border-radius: 12px;
+    overflow: hidden;
+    color: white;
+  }
+
+  @media (min-width: 1140px) {
+    .horizontal-timeline .items .items-list {
+      display: inline-block;
+      width: 24%;
+      padding-top: 45px;
+    }
+
+    .horizontal-timeline .items .items-list .event-date {
+      top: -40px;
+    }
+  }
+
+@media only screen and (max-width: 600px) {
+	:root {
+		font-size: 14px;
+	}
+	.logo-default {
+		height: 72px !important;
+	}
+
+	.menu-item {
+		padding-left: 6px;
+	}
+	.menu-item-btn {
+		display: block;
+	}
+	.btn-cta {
+		display: none;
+	}
+	.headline {
+		padding-top: 100px !important;
+	}
+	.btn-cta-hero {
+		float: left !important;
+	}
+	.custom-left-arrow {
+		top: auto !important;
+		bottom: 5% !important;
+		right: 64px !important;
+		left: auto !important;
+	}
+	.custom-right-arrow {
+		top: auto !important;
+		bottom: 5% !important;
+		right: 20px !important;
+		left: auto !important;
+	}
+	section {
+		padding: 50px 0 !important;
+	}
+	.critic {
+		margin-bottom: 32px !important;
+	}
+	footer {
+		height: 800px !important;
+
+		.d-flex {
+			flex-direction: column !important;
+			justify-content: end !important;
+			align-items: start !important;
+		}
+		.footer-body {
+			padding: 0 12px !important;
+			.d-flex {
+				gap: 12px !important;
+			}
+		}
+		.copyright {
+			align-items: center !important;
+		}
+		.socmed p {
+			margin-bottom: 12px !important;
+		}
+	}
+	#carouselMultiItemExample {
+		.c-btn-prev {
+			margin-left: 0 !important;
+		}
+		.c-btn-next {
+			margin-right: 0 !important;
+		}
+	}
+}
+
+.header-row {
+    .login-button {
+        @media (min-width: 992px) and (max-width: 1270px) {
+            position: fixed;
+            top: 0rem;
+            right: 2rem;
+        }
+    }
+}
+
+.login-form-height {
+	height: 100%;
+	@media (min-width: 992px) {
+		height: 75vh;
+	}
+}
