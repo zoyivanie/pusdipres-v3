@@ -65,3 +65,56 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+# Presidenpedia V2
+
+## Requirements
+- PHP >= 8.0.2
+- Composer
+- Node.js & NPM
+- MySQL
+
+## Installation
+
+1. Clone the repository:
+   ```bash
+    git clone
+
+    cd presidenpedia-v2
+    ```
+2. Install PHP dependencies using Composer:
+   ```bash
+   composer install
+   ```
+3. Install JavaScript dependencies using NPM:
+   ```bash
+   npm install
+   ```
+4. Copy the example environment file and configure it:
+   ```bash
+   cp .env.example .env
+   ```
+   Update the `.env` file with your database and other configurations.
+
+5. Generate the application key:
+   ```bash
+   php artisan key:generate
+   ```
+6. import database
+   - Create a new database for the application.
+   - Import the provided `presidenpedia.sql` file into your database.
+   - Update the `.env` file with your database credentials.
+
+7. storage link
+   ```bash
+   php artisan storage:link
+   ```
+8. Run laravel development server:
+   ```bash
+    php artisan serve
+    ```
+9. Run node development server:
+   ```bash
+    npm run dev
+    ```
+10. Access the application in your web browser at `http://localhost:8000`.
