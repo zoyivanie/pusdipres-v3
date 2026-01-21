@@ -233,11 +233,11 @@
 
                         <div>
                             <label for="nama_institusi" class="block text-base font-bold text-gray-700 mb-1">
-                                Nama Instansi/Komunitas
+                                Nama Instansi/Komunitas/Perorangan
                             </label>
                             <input type="text" id="nama_institusi" name="nama_institusi"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
-                                placeholder="Nama Instansi/Komunitas">
+                                placeholder="Nama Instansi/Komunitas/Perorangan">
                         </div>
 
 
