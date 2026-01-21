@@ -42,7 +42,7 @@
                                                 Nasional Republik Indonesia (ANRI) yang berperan penting dalam menjaga
                                                 warisan dokumenter kepemimpinan nasional. Selain menjalankan fungsi
                                                 penelitian, publikasi, dan pameran, pusat studi ini juga mengelola Gedung
-                                                Cagar Budaya dan Pameran Tetap Arsip Presiden Soekarno yang terbuka untuk
+                                                Cagar Budaya dan Pameran Tetap Arsip Presiden Sukarno yang terbuka untuk
                                                 kunjungan masyarakat sebagai sarana edukasi sejarah bangsa.</p>
                                             <p class="description-caption">Untuk dapat menikmati layanan kami, silahkan
                                                 gunakan menu dibawah ini</p>
@@ -145,7 +145,7 @@
         <!-- ============================================== -->
         <section class="kunjungan-calendar-section">
             <p class="section-title">
-                Kunjungan Cagar Budaya dan Pusat Studi Ir. Soekarno
+                Kunjungan Cagar Budaya dan Pameran tetap arsip statis kepresidenan
             </p>
             <div class="calendar-layout-kunjungan">
                 <!-- Calendar Container -->
