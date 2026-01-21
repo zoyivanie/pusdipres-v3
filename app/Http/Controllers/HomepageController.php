@@ -1305,8 +1305,8 @@ class HomepageController extends Controller
 
         $new->save();
 
-        // send email to dummy email nursalim.matrix06@gmail.com
-        $email = 'nursalim.matrix06@gmail.com';
+        // send email to dummy email psas.presiden@gmail.com
+        $email = 'psas.presiden@gmail.com';
         $hariAngka = date('N', strtotime($new->tanggal_kunjungan));
         $waktuInput = $new->waktu_kunjungan; // 'pagi' atau 'siang'
 
