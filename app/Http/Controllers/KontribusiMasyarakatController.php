@@ -18,7 +18,7 @@ class KontribusiMasyarakatController extends Controller
     public function getDataArtikel(Request $request)
     {
         $status = $request->status;
-        $q = KontenKontribusiMasyarakat::where('status', $status)->orderBy('created_at', 'asc')->get();
+        $q = KontenKontribusiMasyarakat::where('status', $status)->orderBy('created_at', 'desc')->get();
         return DataTables::of($q)
             ->editColumn('status', function ($query) {
                 if ($query->status == 'pending') {
@@ -91,8 +91,8 @@ class KontribusiMasyarakatController extends Controller
                             <span>Setujui</span>
                         </a>';
                 }
-                    
-        
+
+
                 $btn .= '</div></div>';
                 return $btn;
             })
