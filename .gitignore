@@ -10,10 +10,10 @@
 /public/storage
 
 # Storage / Cache / Logs (keep .gitignore in folders)
-storage/*
+!storage/*
 !/storage/.gitignore
-storage/*.key
-/storage/pail
+!storage/*.key
+!/storage/pail
 
 # Environment files
 .env
