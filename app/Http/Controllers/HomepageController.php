@@ -179,6 +179,22 @@ class HomepageController extends Controller
 
         $jenis_pencarian = 'keyword';
         $keyword = $request->keyword;
+        $rawKeyword = $keyword;
+        $keyword = strtolower($keyword);
+
+        $keywordMap = [
+            'sukarno'  => ['soekarno'],
+            'soekarno' => ['sukarno'],
+            'soeharto' => ['suharto'],
+            'suharto'  => ['soeharto'],
+        ];
+
+        $keywords = [$keyword];
+        if (isset($keywordMap[$keyword])) {
+            $keywords = array_merge($keywords, $keywordMap[$keyword]);
+        }
+
+        $keywords = array_unique($keywords);
         $tag = $request->tag;
 
         if (isset($tag)) {
@@ -220,9 +236,6 @@ class HomepageController extends Controller
                         $path = 'event';
                         $route = 'publikasi.event.detail';
                         break;
-
-
-
                 }
 
                 if ($model) {
@@ -243,7 +256,7 @@ class HomepageController extends Controller
                     $resOthers[] = [
                         'judul' => $model->judul,
                         'thumbnail' => $thumbnail,
-                        'link_detail' => route($route, $model->slug),
+                        'link_detail' => route($route, $model->link_instagram ?? $model->slug),
                         'tanggal' => dateTimeIndo($model->created_at),
                         'desc' => $model->deskripsi,
                         'badges' => ucfirst($item->jenis_publikasi)
@@ -253,9 +266,11 @@ class HomepageController extends Controller
         } else {
             if (!empty($keyword)) {
                 // 1. Presidenpedia (Prioritas 1)
-                $presidens = \App\Models\PresidenPedia::where(function ($query) use ($keyword) {
-                    $query->where('nama_presiden', 'like', "%$keyword%")
-                        ->orWhere('pencarian', 'like', "%$keyword%");
+                $presidens = \App\Models\PresidenPedia::where(function ($query) use ($keywords) {
+                    foreach ($keywords as $key) {
+                        $query->orWhere('nama_presiden', 'like', "%$key%")
+                            ->orWhere('pencarian', 'like', "%$key%");
+                    }
                 })->get();
                 foreach ($presidens as $p) {
                     $resPresiden[] = [
@@ -268,8 +283,11 @@ class HomepageController extends Controller
                     ];
                 }
 
-                $subSubMenus = \App\Models\PresidenPediaSubMenuSub::where(function ($query) use ($keyword) {
-                    $query->where('konten', 'like', "%$keyword%")->orWhere('nama_menu', 'like', "%$keyword%");
+                $subSubMenus = \App\Models\PresidenPediaSubMenuSub::where(function ($query) use ($keywords) {
+                    foreach ($keywords as $key) {
+                        $query->orWhere('konten', 'like', "%$key%")
+                            ->orWhere('nama_menu', 'like', "%$key%");
+                    }
                 })->get();
 
                 foreach ($subSubMenus as $ssm) {
@@ -287,8 +305,11 @@ class HomepageController extends Controller
                 }
 
                 // 2. Khazanah Arsip (Prioritas 2)
-                $khazanah = \App\Models\KhazanahArsip::where(function ($query) use ($keyword) {
-                    $query->where('judul', 'like', "%$keyword%")->orWhere('deskripsi', 'like', "%$keyword%");
+                $khazanah = \App\Models\KhazanahArsip::where(function ($query) use ($keywords) {
+                    foreach ($keywords as $key) {
+                        $query->orWhere('judul', 'like', "%$key%")
+                            ->orWhere('deskripsi', 'like', "%$key%");
+                    }
                 })->get();
 
                 foreach ($khazanah as $k) {
@@ -303,9 +324,11 @@ class HomepageController extends Controller
                 }
 
                 $jaspres = PublikasiJasaPresiden::with('fotos')
-                    ->where(function ($q) use ($keyword) {
-                        $q->where('judul', 'like', "%$keyword%")
-                            ->orWhere('deskripsi', 'like', "%$keyword%");
+                    ->where(function ($q) use ($keywords) {
+                        foreach ($keywords as $key) {
+                            $q->orWhere('judul', 'like', "%$key%")
+                                ->orWhere('deskripsi', 'like', "%$key%");
+                        }
                     })->get();
 
                 foreach ($jaspres as $jp) {
@@ -318,7 +341,7 @@ class HomepageController extends Controller
                     $resOthers[] = [
                         'judul' => $jp->judul,
                         'thumbnail' => $thumbnail,
-                        'link_detail' => route('publikasi.jaspres'), // TANPA slug
+                        'link_detail' => $jp->link_instagram ?? '#', // TANPA slug
                         'tanggal' => dateTimeIndo($jp->created_at),
                         'desc' => $jp->deskripsi,
                         'badges' => 'Jasa Presiden'
@@ -335,12 +358,10 @@ class HomepageController extends Controller
                 ];
 
                 foreach ($tables as $t) {
-                    $items = $t['model']::where(function ($query) use ($keyword) {
-                        $words = explode(' ', $keyword);
-                        foreach ($words as $word) {
-                            $query->where(function ($subQuery) use ($word) {
-                                $subQuery->where('judul', 'like', "%$word%")->orWhere('deskripsi', 'like', "%$word%");
-                            });
+                    $items = $t['model']::where(function ($query) use ($keywords) {
+                        foreach ($keywords as $key) {
+                            $query->orWhere('judul', 'like', "%$key%")
+                                ->orWhere('deskripsi', 'like', "%$key%");
                         }
                     })->get();
 
