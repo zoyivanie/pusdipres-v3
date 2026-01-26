@@ -90,6 +90,11 @@
                                         </option>
                                     </select>
                                 </div>
+                                <div class="col-12 col-sm-12 mb-1">
+                                    <label class="form-label">Link Instagram</label>
+                                    <input type="text" class="form-control" name="link_instagram" placeholder="Link Instagram"
+                                        value="{{ $data->link_instagram }}">
+                                </div>
                                 <input type="hidden" name="content" id="content" value="{{ $data->deskripsi }}">
                                 <div class="col-12 col-sm-12 mb-1">
                                     <label class="form-label">Deskripsi</label>
@@ -299,6 +304,9 @@
                     status: {
                         required: true
                     },
+                    link_instagram: {
+                        url: true
+                    },
                     content: {
                         required: true,
                         minlength: 10
@@ -310,6 +318,9 @@
                     },
                     status: {
                         required: 'Status harus diisi'
+                    },
+                    link_instagram: {
+                        url: 'Link Instagram tidak valid'
                     },
                     content: {
                         required: 'Deskripsi harus diisi',

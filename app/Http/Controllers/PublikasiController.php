@@ -478,9 +478,11 @@ class PublikasiController extends Controller
         $request->validate([
             'judul' => 'required',
             'content' => 'required',
+            'link_instagram' => 'nullable|url',
         ], [
             'judul.required' => 'Nama harus diisi',
             'content.required' => 'Deskripsi harus diisi',
+            'link_instagram.url' => 'Link Instagram tidak valid',
         ]);
 
         $user_id = auth()->user()->id;
@@ -494,6 +496,7 @@ class PublikasiController extends Controller
         $new->slug = \Str::slug($request->slug);
         $new->deskripsi = $request->content;
         $new->is_active = $request->status;
+        $new->link_instagram = $request->link_instagram;
         $new->created_by = $user_id;
 
         try {
@@ -575,9 +578,11 @@ class PublikasiController extends Controller
         $request->validate([
             'judul' => 'required',
             'content' => 'required',
+            'link_instagram' => 'nullable|url',
         ], [
             'judul.required' => 'Nama harus diisi',
             'content.required' => 'Deskripsi harus diisi',
+            'link_instagram.url' => 'Link Instagram tidak valid',
         ]);
 
         $foto = PublikasiJasaPresidenFoto::where('publikasi_jasa_presiden_id', $id)->get();
@@ -589,6 +594,7 @@ class PublikasiController extends Controller
         $new->judul = $request->judul;
         $new->slug = \Str::slug($request->slug);
         $new->deskripsi = $request->content;
+        $new->link_instagram = $request->link_instagram;
         $new->is_active = $request->status;
         try {
             $new->save();

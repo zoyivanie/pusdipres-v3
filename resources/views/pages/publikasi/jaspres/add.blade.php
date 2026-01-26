@@ -82,6 +82,11 @@
                                         <option value="0">Tidak Aktif</option>
                                     </select>
                                 </div>
+                                <div class="col-12 col-sm-12 mb-1">
+                                    <label class="form-label">Link Instagram</label>
+                                    <input type="text" class="form-control" name="link_instagram" placeholder="Link Instagram"
+                                        value="">
+                                </div>
                                 <input type="hidden" name="content" id="content">
                                 <div class="col-12 col-sm-12 mb-1">
                                     <label class="form-label">Deskripsi</label>
@@ -97,9 +102,9 @@
                                         </div>
                                     </div>
                                 </div>
-                               
 
-                               
+
+
 
                             </div>
                         </form>
@@ -253,7 +258,7 @@
             },
 
         });
-      
+
         // $(document).ready(function() {
         //     // Check if Dropzone is already attached
         //     if (!Dropzone.instances.length) {
@@ -336,6 +341,9 @@
                     status: {
                         required: true
                     },
+                    link_instagram: {
+                        url: true
+                    },
                     content: {
                         required: true,
                         minlength: 10
@@ -347,6 +355,9 @@
                     },
                     status: {
                         required: 'Status harus diisi'
+                    },
+                    link_instagram: {
+                        url: 'Link Instagram tidak valid'
                     },
                     content: {
                         required: 'Deskripsi harus diisi',
