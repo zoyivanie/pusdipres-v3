@@ -115,10 +115,10 @@
     <nav class="secondary-nav" id="secondaryNav">
         <ul class="secondary-nav-items">
             <li class="secondary-nav-item">
-                <a class="secondary-menu-item" href="{{ route('homepage') }}">Beranda</a>
+                <a class="" style="font-weight: bold;" href="{{ route('homepage') }}">BERANDA</a>
             </li>
-            <li class="secondary-nav-item">
-                Profil
+            <li class="secondary-nav-item" style="font-weight: bold;">
+                PROFIL
                 <svg class="chevron-down" xmlns="http://www.w3.org/2000/svg" width="10" height="5"
                     viewBox="0 0 10 5" fill="none">
                     <path d="M0.5 0.5L4.5625 4.25L8.625 0.5" stroke="black" stroke-linecap="round"
@@ -130,8 +130,8 @@
                     <a href="{{ route('profil.struktur') }}" class="submenu-item">Struktur Organisasi</a>
                 </div>
             </li>
-            <li class="secondary-nav-item">
-                Pameran Arsip
+            <li class="secondary-nav-item" style="font-weight: bold;">
+                PAMERAN ARSIP
                 <svg class="chevron-down" xmlns="http://www.w3.org/2000/svg" width="10" height="5"
                     viewBox="0 0 10 5" fill="none">
                     <path d="M0.5 0.5L4.5625 4.25L8.625 0.5" stroke="black" stroke-linecap="round"
@@ -149,8 +149,8 @@
                     <a href="{{ route('arsip.katalog') }}" class="submenu-item">KATALOG PAMERAN</a>
                 </div>
             </li>
-            <li class="secondary-nav-item">
-                Publikasi
+            <li class="secondary-nav-item" style="font-weight: bold;">
+                PUBLIKASI
                 <svg class="chevron-down" xmlns="http://www.w3.org/2000/svg" width="10" height="5"
                     viewBox="0 0 10 5" fill="none">
                     <path d="M0.5 0.5L4.5625 4.25L8.625 0.5" stroke="black" stroke-linecap="round"
@@ -165,8 +165,8 @@
                     <a href="{{ route('publikasi.event') }}" class="submenu-item">Event</a>
                 </div>
             </li>
-            <li class="secondary-nav-item">
-                Kontribusi Masyarakat
+            <li class="secondary-nav-item" style="font-weight: bold;">
+                KONTRIBUSI MASYARAKAT
                 <svg class="chevron-down" xmlns="http://www.w3.org/2000/svg" width="10" height="5"
                     viewBox="0 0 10 5" fill="none">
                     <path d="M0.5 0.5L4.5625 4.25L8.625 0.5" stroke="black" stroke-linecap="round"
@@ -184,10 +184,10 @@
     <nav class="main-nav" id="mainNav">
         <ul class="main-nav-items">
             <li class="main-nav-item">
-                <a href="{{ route('layanan.publik.kunjungan') }}" style="color: white;">Jadwal Kunjungan</a>
+                <a href="{{ route('layanan.publik.kunjungan') }}" style="color: white; font-weight: bold;">JADWAL KUNJUNGAN</a>
             </li>
-            <li class="main-nav-item">
-                Presidenpedia
+            <li class="main-nav-item" style="font-weight: bold;">
+                PRESIDENPEDIA
                 <img class="main-chevron-down" src="{{ asset('assets-fe') }}/images-new/anri/chevron-down.svg"
                     alt="Dropdown">
                 <div class="main-submenu">
@@ -210,10 +210,10 @@
                 </div>
             </li>
             <li class="main-nav-item">
-                <a href="{{ route('arsip.khazanah') }}" style="color: white;"> Khazanah Arsip</a>
+                <a href="{{ route('arsip.khazanah') }}" style="color: white; font-weight: bold;"> KHAZANAH ARSIP</a>
             </li>
             <li class="main-nav-item">
-                <a href="{{ route('layanan.publik.permintaan-studi') }}" style="color: white;"> Permintaan Studi</a>
+                <a href="{{ route('layanan.publik.permintaan-studi') }}" style="color: white; font-weight: bold;"> PERMINTAAN STUDI</a>
             </li>
         </ul>
     </nav>
