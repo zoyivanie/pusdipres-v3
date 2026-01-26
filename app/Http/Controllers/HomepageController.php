@@ -195,16 +195,6 @@ class HomepageController extends Controller
                         $path = 'jaspres';
                         $route = 'publikasi.jaspres'; // karena route detail belum ada
                         break;
-                    case 'berita':
-                        $model = PublikasiBerita::find($item->publikasi_id);
-                        $path = 'berita';
-                        $route = 'publikasi.berita.detail';
-                        break;
-                    case 'event':
-                        $model = Acara::find($item->publikasi_id);
-                        $path = 'event';
-                        $route = 'publikasi.event.detail';
-                        break;
                     case 'topsecret':
                         $model = PublikasiTopSecret::find($item->publikasi_id);
                         $path = 'topsecret';
@@ -220,6 +210,19 @@ class HomepageController extends Controller
                         $path = 'wawancara';
                         $route = 'publikasi.wawancara.detail';
                         break;
+                    case 'berita':
+                        $model = PublikasiBerita::find($item->publikasi_id);
+                        $path = 'berita';
+                        $route = 'publikasi.berita.detail';
+                        break;
+                    case 'event':
+                        $model = Acara::find($item->publikasi_id);
+                        $path = 'event';
+                        $route = 'publikasi.event.detail';
+                        break;
+
+
+
                 }
 
                 if ($model) {
@@ -324,12 +327,11 @@ class HomepageController extends Controller
 
                 // 3. Lain-lain (Prioritas 3)
                 $tables = [
-
-                    ['model' => new PublikasiBerita, 'path' => 'berita', 'route' => 'publikasi.berita.detail', 'label' => 'Berita'],
-                    ['model' => new Acara, 'path' => 'event', 'route' => 'publikasi.event.detail', 'label' => 'Event'],
                     ['model' => new PublikasiTopSecret, 'path' => 'topsecret', 'route' => 'publikasi.top.detail', 'label' => 'Top Secret'],
                     ['model' => new PublikasiDop, 'path' => 'dop', 'route' => 'publikasi.diskusi.detail', 'label' => 'Diskusi Online'],
                     ['model' => new PublikasiWawancara, 'path' => 'wawancara', 'route' => 'publikasi.wawancara.detail', 'label' => 'Wawancara Sejarah Lisan'],
+                    ['model' => new PublikasiBerita, 'path' => 'berita', 'route' => 'publikasi.berita.detail', 'label' => 'Berita'],
+                    ['model' => new Acara, 'path' => 'event', 'route' => 'publikasi.event.detail', 'label' => 'Event'],
                 ];
 
                 foreach ($tables as $t) {
