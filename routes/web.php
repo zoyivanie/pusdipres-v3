@@ -113,6 +113,8 @@ Route::prefix('publikasi')->group(function () {
     Route::get('event/{slug}', [HomepageController::class, 'detailEvent'])->name('publikasi.event.detail');
 
     Route::get('jasa-presiden', [HomepageController::class, 'indexJaspres'])->name('publikasi.jaspres');
+    Route::get('jasa-presiden-data', [HomepageController::class, 'dataJaspres'])->name('publikasi.jaspres.data');
+    Route::get('jasa-presiden/{id}', [HomepageController::class, 'detailJaspres'])->name('publikasi.jaspres.detail');
 
     Route::get('top-secret', [HomepageController::class, 'indexTop'])->name('publikasi.top');
     Route::get('top-secret-data', [HomepageController::class, 'dataTop'])->name('publikasi.top.data');
@@ -176,7 +178,6 @@ Route::middleware('auth')->group(function () {
         Route::get('get-data', [HomepageController::class, 'getDataKontribusi'])->name('kontribusi-masyarakat.get-data');
         Route::get('detail/{id?}', [KontribusiMasyarakatController::class, 'detailArtikelFe'])->name('kontribusi-masyarakat.artikel.detail.fe');
     });
-
 });
 
 

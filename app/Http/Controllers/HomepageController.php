@@ -45,6 +45,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Support\Str;
 
 
 class HomepageController extends Controller
@@ -840,11 +841,42 @@ class HomepageController extends Controller
 
     public function indexJaspres()
     {
-        $data['data'] = PublikasiJasaPresiden::where('is_active', 1)->paginate(3)->onEachSide(1);
-        $data['link_paginate'] = $data['data']->links('fe.pages.custom_paging')->render();
-        return view('fe.pages.publikasi.jasa_presiden', $data);
+        return view('fe.pages.publikasi.jasa_presiden');
     }
 
+    public function dataJaspres(Request $request)
+    {
+        // Menggunakan with('fotos') agar relasi foto terangkut
+        $query = PublikasiJasaPresiden::with('fotos');
+
+        if ($request->keyword) {
+            $keywords = explode(' ', trim($request->keyword));
+
+            $query->where(function ($q) use ($keywords) {
+                foreach ($keywords as $word) {
+                    $q->where(function ($sub) use ($word) {
+                        $sub->where('judul', 'like', '%' . $word . '%')
+                            ->orWhere('deskripsi', 'like', '%' . $word . '%');
+                    });
+                }
+            });
+        }
+
+        $datas = $query->where('is_active', 1)->paginate(6);
+
+        $data['items'] = $datas;
+        $data['view_list'] = view('fe.pages.publikasi.jasa_presiden_data', $data)->render();
+        $data['pagination'] = $datas->links('fe.pages.custom_paging')->render();
+
+        return response()->json($data);
+    }
+
+    public function detailJaspres($id)
+    {
+        // Cari berdasarkan ID
+        $data['data'] = PublikasiJasaPresiden::findOrFail($id);
+        return view('fe.pages.publikasi.jasa_presiden_detail', $data);
+    }
     public function indexTop()
     {
         return view('fe.pages.publikasi.top');
