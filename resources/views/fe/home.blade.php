@@ -30,6 +30,7 @@
     <!-- ============================================== -->
     <main class="main-content">
         @yield('content')
+        @include('fe.parts.accessibility-toolbar')
     </main>
 
     @include('fe.parts.footer')
