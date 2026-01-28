@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Pagination\Paginator;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +25,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // \URL::forceScheme('https');
+
+        $baseUrl = config('app.url');
+
+        if (!empty($baseUrl)) {
+        	\URL::forceRootUrl($baseUrl);
+
+		// PAKSA PAGINATION MENGGUNAKAN BASE URL DARI .env
+       		Paginator::currentPathResolver(function () use ($baseUrl) {
+            		return $baseUrl . '/' . request()->path();
+        	});
+    	}
+        
+	if (str_contains($baseUrl, 'https')) {
+        	\URL::forceScheme('https');
+    	}
     }
 }

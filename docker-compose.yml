@@ -7,27 +7,27 @@ services:
         uid: 1000
       context: ./
       dockerfile: Dockerfile
-    image: presidenpedia
-    container_name: presidenpedia-app
+    image: presidenpedia:v2
+    container_name: presidenpedia-app-v2
     restart: unless-stopped
     working_dir: /var/www/
     volumes:
       - ./:/var/www
     networks:
-      - presidenpedia
+      - presidenpedia-v2
 
   nginx:
     image: nginx:alpine
-    container_name: presidenpedia-nginx
+    container_name: presidenpedia-nginx-v2
     restart: unless-stopped
     ports:
-      - 8077:80
+      - 8078:80
     volumes:
       - ./:/var/www
       - ./nginx:/etc/nginx/conf.d/
     networks:
-      - presidenpedia
+      - presidenpedia-v2
 
 networks:
-  presidenpedia:
+  presidenpedia-v2:
     driver: bridge
