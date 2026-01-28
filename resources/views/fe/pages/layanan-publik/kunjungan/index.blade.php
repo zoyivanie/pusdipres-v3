@@ -224,7 +224,7 @@
 
                         <div>
                             <label for="jumlah_pengunjung" class="block text-base font-bold text-gray-700 mb-1">
-                                jumlah pengunjung
+                                Jumlah Pengunjung
                             </label>
                             <input type="number" id="jumlah_pengunjung" name="jumlah_pengunjung"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"

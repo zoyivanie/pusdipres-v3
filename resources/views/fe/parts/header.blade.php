@@ -115,7 +115,7 @@
     <nav class="secondary-nav" id="secondaryNav">
         <ul class="secondary-nav-items">
             <li class="secondary-nav-item">
-                <a class="" href="{{ route('homepage') }}">BERANDA</a>
+                <a class="" style="color: black" href="{{ route('homepage') }}">BERANDA</a>
             </li>
             <li class="secondary-nav-item">
                 PROFIL
@@ -730,7 +730,7 @@
 
             if (header && mainContent) {
                 // Ambil tinggi header setelah semua kontennya dimuat dan di-layout
-                var headerHeight = header.offsetHeight;
+                var headerHeight = header.offsetHeight -3 ;
 
                 // Terapkan tinggi header sebagai padding-top ke konten utama (ini selalu berjalan)
                 mainContent.style.paddingTop = headerHeight + 'px';
