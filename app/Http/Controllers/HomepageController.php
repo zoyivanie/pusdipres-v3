@@ -390,7 +390,7 @@ class HomepageController extends Controller
         $currentPageItems = $itemCollection->slice(($currentPage * $perPage) - $perPage, $perPage)->all();
 
         $paginatedResult = new LengthAwarePaginator($currentPageItems, count($itemCollection), $perPage);
-        $paginatedResult->setPath($request->url());
+        $paginatedResult->setPath(config('app.url') . '/' . $request->path());
         $paginatedResult->appends($request->all());
 
         $data = [
