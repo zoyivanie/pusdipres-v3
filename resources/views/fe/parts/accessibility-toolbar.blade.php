@@ -140,18 +140,25 @@
 
 
         if (textToSpeak &&
-            !targetElement.closest('#accessibility-wrapper') &&
-            targetElement.tagName !== 'BODY' &&
-            targetElement.tagName !== 'HTML') {
+            !targetElement.closest('#accessibility-wrapper')) {
+
+
+            if (window.speechSynthesis.speaking && lastSpokenText === textToSpeak.trim()) {
+                return;
+            }
 
             window.speechSynthesis.cancel();
-            const msg = new SpeechSynthesisUtterance(textToSpeak.trim());
+            const msg = new SpeechSynthesisUtterance(textToSpeak.trim().toLowerCase());
             msg.lang = 'id-ID';
+            msg.rate = 1.0;
+
             window.speechSynthesis.speak(msg);
+            lastSpokenText = textToSpeak.trim();
         }
     }
+    let lastSpokenText = "";
 
-    // Fungsi pembaca saat teks di-blok (Selection)
+    
     document.onmouseup = function() {
         if (isSpeechActive) {
             let selectedText = window.getSelection().toString().trim();
