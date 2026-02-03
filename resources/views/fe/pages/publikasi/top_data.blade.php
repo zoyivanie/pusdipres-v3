@@ -5,8 +5,8 @@
 
             {{-- Bagian Kiri: Gambar (Perbaikan: Menggunakan Rasio Aspek Tetap dan Tinggi Seragam) --}}
             <div
-                class="w-full lg:w-2/5 flex-shrink-0 
-                aspect-video sm:aspect-[4/3] lg:aspect-auto 
+                class="w-full lg:w-2/5 flex-shrink-0
+                aspect-video sm:aspect-[4/3] lg:aspect-auto
                 lg:h-80 xl:h-90 **lg:h-32 xl:h-40** rounded-lg overflow-hidden mb-4 lg:mb-0 lg:mr-6">
 
                 <img src="{{ asset('uploads/topsecret/' . $item->thumbnail) }}" alt="{{ $item->judul }}"
@@ -26,7 +26,7 @@
 
                     {{-- Judul --}}
                     <h3 class="text-lg font-semibold text-gray-900 mb-1">
-                        <a href="{{ route('publikasi.diskusi.detail', $item->slug) }}"
+                        <a href="{{ route('publikasi.top.detail', $item->slug) }}"
                             class="hover:text-gray-600">{{ $item->judul }}</a>
                     </h3>
 
@@ -38,7 +38,7 @@
 
                 {{-- Tombol Lanjut (Panah Kanan) --}}
                 <a href="{{ route('publikasi.top.detail', $item->slug) }}"
-                    class="w-8 h-8 flex items-center justify-center bg-white border-2 border-black rounded-full text-black hover:bg-black hover:text-white transition-colors mt-4 self-end 
+                    class="w-8 h-8 flex items-center justify-center bg-white border-2 border-black rounded-full text-black hover:bg-black hover:text-white transition-colors mt-4 self-end
                     lg:absolute lg:bottom-4 lg:right-4 lg:mt-0 lg:self-auto">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                         xmlns="http://www.w3.org/2000/svg">
