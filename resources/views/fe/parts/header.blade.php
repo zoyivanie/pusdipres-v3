@@ -1,7 +1,7 @@
 <header class="header">
     <!-- Top Section dengan Logo, Search, dan Login -->
     <div class="header-top">
-        <a href="/">
+        <a href="{{ route('homepage') }}" class="logo-link">
             <div class="logo-section">
                 <img class="" src="{{ asset('assets-fe') }}/images-new/anri/logo-anri-new.png" alt="Logo ANRI"
                     style="height: 60px; width: auto; object-fit: contain;">
