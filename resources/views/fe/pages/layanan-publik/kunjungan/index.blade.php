@@ -258,7 +258,7 @@
                                 </button>
                             @endif
                             @if (!Auth::check())
-                                <a href="/register"
+                                <a href="{{ route('register') }}"
                                     class="w-full sm:w-auto px-6 py-3 px-6 py-3 bg-black text-white text-base text-center rounded-xl
                                     border !border-black hover:bg-white hover:!text-black hover:border-black
                                     transition duration-200 focus:outline-none">
