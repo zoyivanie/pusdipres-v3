@@ -31,13 +31,13 @@
                         Mohon daftar/masuk ke akunmu terlebih dahulu <br>sebelum mengajukan permintaan studi
                     </p>
                     <div class="flex space-x-4">
-                        <a href="/register"
+                        <a href="{{ route('register') }}"
                             class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl
                                             border !border-black hover:bg-white hover:!text-black hover:border-black
                                             transition duration-200 focus:outline-none mr-2">
                             Daftar
                         </a>
-                        <a href="/login"
+                        <a href="{{ route('login') }}"
                             class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl
                                             border !border-black hover:bg-white hover:!text-black hover:border-black
                                             transition duration-200 focus:outline-none">
