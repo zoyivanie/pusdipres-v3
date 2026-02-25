@@ -44,11 +44,13 @@
         <div class="w-full space-y-8 lg:px-[150px] pt-8 mb-[100px] sm:mb-[300px]">
             {{-- CONTAINER EMBED YOUTUBE --}}
             <div class="relative w-full overflow-hidden aspect-video rounded-lg">
-                <iframe class="absolute top-0 left-0 w-full h-full"
+                {{--<iframe class="absolute top-0 left-0 w-full h-full"
                     src="https://www.youtube.com/embed/{{ $data->id_youtube }}" title="YouTube video player" frameborder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowfullscreen>
-                </iframe>
+                </iframe>--}}
+
+                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/{{ $data->id_youtube }}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
             </div>
 
             {{-- DESKRIPSI --}}
