@@ -112,19 +112,22 @@ class LayananPublikController extends Controller
         return redirect()->route('layanan-publik.kunjungan.index')->with('success', 'Data berhasil di simpan');
     }
 
-    public function getDataKunjungan()
+    public function getDataKunjungan(Request $request)
     {
-        $q = LayananPublikKunjungan::orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+        $status = $request->status; // Ambil status dari AJAX call
+
+        $q = LayananPublikKunjungan::where('status', $status) // Filter berdasarkan tab yang dipilih
             ->orderBy('tanggal_kunjungan', 'asc')
             ->orderBy('created_at', 'asc')
             ->get();
+
         return DataTables::of($q)
             ->editColumn('status', function ($query) {
                 if ($query->status == 'pending') {
                     return '<span class="badge badge-light-warning">Menunggu Di Verifikasi</span>';
                 } else if ($query->status == 'approved') {
                     return '<span class="badge badge-light-success">Di Setujui</span>';
-                } else if ($query->status == 'rejected') {
+                } else {
                     return '<span class="badge badge-light-danger">Di Tolak</span>';
                 }
             })
@@ -135,54 +138,39 @@ class LayananPublikController extends Controller
                 return $query->user != null ? $query->user->name : $query->nama_institusi;
             })
             ->editColumn('tempat_id', function ($query) {
-                return $query->tempat->nama;
-            })
-            ->editColumn('dokumen', function ($query) {
-                return '<a href="' . asset($query->dokumen) . '" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i> Download</a>';
+                return $query->tempat ? $query->tempat->nama : '-';
             })
             ->addColumn('aksi', function ($query) {
                 $encryptId = "'" . Crypt::encrypt($query->id) . "'";
-                $btn = '';
-                $btn .= '<div class="dropdown">
-                    <button type="button" class="btn btn-sm dropdown-toggle hide-arrow py-0 waves-effect waves-float waves-light" data-bs-toggle="dropdown">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-more-vertical"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                        <a class="dropdown-item" href="javascript:;" onclick="detailKunjungan(' . $encryptId . ')">
-                        <i class="fas fa-eye"></i>
-                            <span>Detail</span>
-                        </a>';
-                $btn .= '<a class="dropdown-item" href="' . route('layanan-publik.kunjungan.edit', $encryptId) . '">
-                        <i class="fas fa-pencil"></i>
-                        <span>Edit</span>
-                    </a>';
+                $btn = '<div class="dropdown">
+                        <button type="button" class="btn btn-sm dropdown-toggle hide-arrow py-0" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" href="javascript:;" onclick="detailKunjungan(' . $encryptId . ')">
+                                <i class="fas fa-eye me-50"></i> Detail
+                            </a>';
 
-                $btn .= '<a class="dropdown-item" href="javascript:;" onclick="deleteKunjungan(' . $encryptId . ')">
-                        <i class="fas fa-trash"></i>
-                        <span>Hapus</span>
-                    </a>';
-
+                // Logika tombol berdasarkan status saat ini
                 if ($query->status == 'pending') {
                     $btn .= '<a class="dropdown-item" href="javascript:;" onclick="approveKunjungan(' . $encryptId . ')">
-                        <i class="fas fa-check"></i>
-                        <span>Setujui</span>
-                    </a>
-                    <a class="dropdown-item" href="javascript:;" onclick="rejectKunjungan(' . $encryptId . ')">
-                        <i class="fas fa-times"></i>
-                        <span>Tolak</span>
-                    </a>';
+                            <i class="fas fa-check me-50 text-success"></i> Setujui
+                        </a>
+                        <a class="dropdown-item" href="javascript:;" onclick="rejectKunjungan(' . $encryptId . ')">
+                            <i class="fas fa-times me-50 text-danger"></i> Tolak
+                        </a>';
                 }
 
-
-
-
-
-                $btn .= '
-                    </div>
-                </div>';
+                $btn .= '<a class="dropdown-item" href="' . route('layanan-publik.kunjungan.edit', $encryptId) . '">
+                        <i class="fas fa-pencil-alt me-50"></i> Edit
+                    </a>
+                    <a class="dropdown-item text-danger" href="javascript:;" onclick="deleteKunjungan(' . $encryptId . ')">
+                        <i class="fas fa-trash me-50"></i> Hapus
+                    </a>
+                </div></div>';
                 return $btn;
             })
-            ->rawColumns(['thumbnail', 'aksi', 'status', 'dokumen'])
+            ->rawColumns(['aksi', 'status'])
             ->addIndexColumn()
             ->make(true);
     }

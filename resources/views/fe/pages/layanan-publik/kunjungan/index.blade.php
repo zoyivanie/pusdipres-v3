@@ -167,7 +167,7 @@
                             <label for="sesi" class="block text-base font-bold text-gray-700 mb-1">
                                 Tanggal Kunjungan
                             </label>
-                            <input type="date" id="tanggal_kunjungan" name="tanggal_kunjungan"
+                            <input type="date" id="tanggal_kunjungan" name="tanggal_kunjungan" value="{{ old('tanggal_kunjungan') }}"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Tanggal Kunjungan">
                         </div>
@@ -179,8 +179,10 @@
                             <select name="waktu_kunjungan" id="waktu_kunjungan"
                                 class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-400 focus:outline-none focus:ring-1 focus:ring-black sm:text-sm rounded-md shadow-sm border">
                                 <option value="">Sesi Kunjungan</option>
-                                <option value="pagi">Pagi</option>
-                                <option value="siang">Siang</option>
+                                <option value="pagi" {{ old('waktu_kunjungan') == 'pagi' ? 'selected' : '' }}>Pagi
+                                </option>
+                                <option value="siang" {{ old('waktu_kunjungan') == 'siang' ? 'selected' : '' }}>Siang
+                                </option>
                             </select>
                         </div>
 
@@ -193,7 +195,10 @@
                                 class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-400 focus:outline-none focus:ring-1 focus:ring-black sm:text-sm rounded-md shadow-sm border">
                                 <option value="">Tujuan Kegiatan</option>
                                 @foreach ($tempatKunjungan as $item)
-                                    <option value="{{ $item->id }}">{{ $item->nama }}</option>
+                                    <option value="{{ $item->id }}"
+                                        {{ old('tujuan_kunjungan') == $item->id ? 'selected' : '' }}>
+                                        {{ $item->nama }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
@@ -206,10 +211,16 @@
                             <select id="kegiatan_kunjungan" name="kegiatan_kunjungan"
                                 class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-400 focus:outline-none focus:ring-1 focus:ring-black sm:text-sm rounded-md shadow-sm border">
                                 <option value="">Kegiatan Kunjungan</option>
-                                <option value="kunjungan wisata">Kunjungan Wisata</option>
-                                <option value="peliputan">Peliputan</option>
-                                <option value="kegiatan fotografi">Kegiatan Fotografi</option>
-                                <option value="lainnya">Lainnya</option>
+                                <option value="kunjungan wisata"
+                                    {{ old('kegiatan_kunjungan') == 'kunjungan wisata' ? 'selected' : '' }}>Kunjungan Wisata
+                                </option>
+                                <option value="peliputan" {{ old('kegiatan_kunjungan') == 'peliputan' ? 'selected' : '' }}>
+                                    Peliputan</option>
+                                <option value="kegiatan fotografi"
+                                    {{ old('kegiatan_kunjungan') == 'kegiatan fotografi' ? 'selected' : '' }}>Kegiatan
+                                    Fotografi</option>
+                                <option value="lainnya" {{ old('kegiatan_kunjungan') == 'lainnya' ? 'selected' : '' }}>
+                                    Lainnya</option>
                             </select>
                         </div>
                         {{-- Lainnya --}}
@@ -217,7 +228,7 @@
                             <label for="tujuan_lainnya" class="block text-base font-bold text-gray-700 mb-1">
                                 Masukkan Tujuan lain Anda
                             </label>
-                            <input type="text" id="tujuan_lainnya" name="tujuan_lainnya"
+                            <input type="text" id="tujuan_lainnya" name="tujuan_lainnya" value="{{ old('tujuan_lainnya') }}"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Tujuan Lainnya">
                         </div>
@@ -226,7 +237,7 @@
                             <label for="jumlah_pengunjung" class="block text-base font-bold text-gray-700 mb-1">
                                 Jumlah Pengunjung
                             </label>
-                            <input type="number" id="jumlah_pengunjung" name="jumlah_pengunjung"
+                            <input type="number" id="jumlah_pengunjung" name="jumlah_pengunjung" value="{{ old('jumlah_pengunjung') }}"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Jumlah Pengunjung">
                         </div>
@@ -235,7 +246,7 @@
                             <label for="nama_institusi" class="block text-base font-bold text-gray-700 mb-1">
                                 Nama Instansi/Komunitas/Perorangan
                             </label>
-                            <input type="text" id="nama_institusi" name="nama_institusi"
+                            <input type="text" id="nama_institusi" name="nama_institusi" value="{{ old('nama_institusi') }}"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Nama Instansi/Komunitas/Perorangan">
                         </div>

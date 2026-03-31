@@ -98,8 +98,8 @@
                                     </div>
                                 </div>
                                 <div class="mb-4 flex flex-wrap items-center">
-                                    <label for="form-name" class="w-full sm:w-1/3 block text-black text-sm font-medium mb-1 sm:mb-0">Tempat Tanggal Lahir</label>
-                                    <div class="w-full sm:w-2/3 flex space-x-2">
+                                    <label for="form-name" class="w-full sm:w-1/3 block text-black text-sm font-medium mb-1 sm:mb-0" >Tempat Tanggal Lahir</label>
+                                    <div class="w-full sm:w-2/3 flex space-x-2" id="ttl-container">
                                         <input type="text" name="tempat_lahir" id="form-place"
                                             class="w-full flex-1 px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-black placeholder:text-sm"
                                             placeholder="Tempat Lahir">
@@ -844,41 +844,55 @@ $(document).ready(function() {
 
 
             let addForm = $('#form');
-            addForm.validate({
-                rules: rules,
-                messages: messages,
-                errorPlacement: function(error, element) {
-                    // Do not display individual error messages
-                },
-                invalidHandler: function(event, validator) {
-                    let errors = validator.numberOfInvalids();
-                    if (errors) {
-                        console.log(validator.errorList);
-                        let firstError = validator.errorList[0].message;
-                        let message = '<div class="alert alert-danger">' + firstError + '</div>';
-                        $('#form-messages').html(message);
-                    }
+    addForm.validate({
+        rules: rules,
+        messages: messages,
 
-                    // scroll to top to show form errors
-                    $('html, body').animate({
-                        scrollTop: $('#form-messages').offset().top - 100
-                    }, 500);
-                },
-                highlight: function(element, errorClass, validClass) {
-                    $(element)
-                        // Hapus kelas border sukses (jika ada)
-                        .removeClass('border-green-500 focus:ring-1 focus:ring-green-500 focus:border-green-500')
-                        // Tambahkan kelas border error
-                        .addClass('border border-red-500 focus:ring-1 focus:ring-red-500 focus:border-red-500');
-                },
-                unhighlight: function(element, errorClass, validClass) {
-                    $(element)
-                        // Hapus kelas border error
-                        .removeClass('border-red-500 focus:ring-1 focus:ring-red-500 focus:border-red-500')
-                        // Tambahkan kelas border sukses
-                        .addClass('border border-green-500 focus:ring-1 focus:ring-green-500 focus:border-green-500');
-                }
-            });
+        // 1. Tentukan di mana pesan error akan muncul
+        errorPlacement: function(error, element) {
+    error.addClass('text-red-500 text-xs mt-1 w-full'); // Tambah w-full agar memenuhi baris bawah
+
+    // CEK KHUSUS: Tempat & Tanggal Lahir
+    if (element.attr("name") == "tempat_lahir" || element.attr("name") == "tanggal_lahir") {
+        // Taruh error di paling bawah setelah kedua input (setelah kontainer flex)
+        error.appendTo(element.closest('.flex'));
+    }
+    // CEK UMUM: Untuk input lainnya
+    else if (element.closest('.w-full.sm\\:w-2\\/3').length) {
+        error.insertAfter(element.closest('.w-full.sm\\:w-2\\/3').children().last());
+    }
+    else {
+        error.insertAfter(element);
+    }
+},
+
+        // 2. Kosongkan invalidHandler agar tidak menampilkan alert di atas
+        invalidHandler: function(event, validator) {
+            // Kita hapus logika $('#form-messages').html(...)
+            // agar tidak ada pesan menumpuk di atas.
+
+            // Opsional: Tetap scroll ke field pertama yang error
+            if (validator.errorList.length) {
+                $('html, body').animate({
+                    scrollTop: $(validator.errorList[0].element).offset().top - 150
+                }, 500);
+            }
+        },
+
+        // 3. Styling saat field Error
+        highlight: function(element, errorClass, validClass) {
+            $(element)
+                .removeClass('border-gray-300 border-green-500 focus:ring-black focus:ring-green-500')
+                .addClass('border-red-500 focus:ring-red-500 focus:border-red-500');
+        },
+
+        // 4. Styling saat field Valid
+        unhighlight: function(element, errorClass, validClass) {
+            $(element)
+                .removeClass('border-red-500 focus:ring-red-500 focus:border-red-500')
+                .addClass('border-green-500 focus:ring-green-500 focus:border-green-500');
+        }
+    });
         }
 
     </script>

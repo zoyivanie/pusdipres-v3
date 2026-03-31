@@ -1,5 +1,17 @@
 @extends('master')
 @section('content')
+<section id="filters">
+        <div class="row">
+            <div class="col-12">
+                <button class="btn btn-primary" id="btn-pending" onclick="filterStatus('pending')">Menunggu Verifikasi</button>
+                <button class="btn btn-primary" id="btn-approved" onclick="filterStatus('approved')">Disetujui</button>
+                <button class="btn btn-primary" id="btn-rejected" onclick="filterStatus('rejected')">Ditolak</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="mt-2"></div>
+
     <section id="ajax-datatable">
         <div class="row">
             <div class="col-12">
@@ -45,7 +57,7 @@
                                     <th style="width: 10%">Waktu Kunjungan</th>
                                     <th style="width: 10%">Jumlah Pengunjung</th>
                                     <th style="width: 20%">Tujuan Kunjungan</th>
-                                    <th style="width: 20%">Kegiatan Kunjungan</th>
+                                    {{-- <th style="width: 20%">Kegiatan Kunjungan</th> --}}
                                     <th style="width: 10%">Status</th>
 
                                     <th style="width: 15%">Aksi</th>
@@ -92,6 +104,7 @@
     <script>
         const getAllUrl = '{{ route('layanan-publik.kunjungan.get-data') }}';
         const tableBlock = $('#datatable-sub-block');
+        let statusSelected = 'pending';
         const method = '{{ session('method') }}'
         const id = '{{ session('id') }}'
 
@@ -102,6 +115,15 @@
             editFormValidation();
         });
 
+        function filterStatus(status) {
+            // Reset active class
+            $('#btn-pending, #btn-approved, #btn-rejected').removeClass('active');
+            // Set active class to clicked button
+            $('#btn-' + status).addClass('active');
+
+            statusSelected = status;
+            tableBlock.DataTable().ajax.reload();
+        }
 
         function approveKunjungan(id) {
             Swal.fire({
@@ -221,39 +243,25 @@
             if (tableBlock.length) {
                 tableBlock.DataTable({
                     processing: true,
+                    serverSide: true, // Pastikan serverSide aktif untuk efisiensi
                     dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-                    ajax: getAllUrl,
-                    columns: [{
-                            data: 'DT_RowIndex'
-                        },
-                        {
-                            data: 'nama_institusi'
-                        },
-                        {
-                            data: 'user_id'
-                        },
-                        {
-                            data: 'tanggal_kunjungan'
-                        },
-                        {
-                            data: 'waktu_kunjungan'
-                        },
-                        {
-                            data: 'jumlah_pengunjung'
-                        },
-                        {
-                            data: 'tempat_id'
-                        },
-                        {
-                            data: 'kegiatan'
-                        },
-                        {
-                            data: 'status'
-                        },
-                        {
-                            data: 'aksi'
-                        },
-
+                    ajax: {
+                        url: getAllUrl,
+                        type: 'GET',
+                        data: function(d) {
+                            d.status = statusSelected; // Mengirim status ke Controller
+                        }
+                    },
+                    columns: [
+                        { data: 'DT_RowIndex' },
+                        { data: 'nama_institusi' },
+                        { data: 'user_id' },
+                        { data: 'tanggal_kunjungan' },
+                        { data: 'waktu_kunjungan' },
+                        { data: 'jumlah_pengunjung' },
+                        { data: 'tempat_id' },
+                        { data: 'status' },
+                        { data: 'aksi' }
                     ]
                 });
             }

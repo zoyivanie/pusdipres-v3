@@ -47,14 +47,16 @@
                         <div class="d-flex justify-content-between">
                             <span>Total {{ count($role->users) }} pengguna</span>
 
-                            <ul class="list-unstyled d-flex align-items-center avatar-group mb-0">
-                                @foreach ($role->users as $user)
-                                    <li data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top"
-                                        title="{{ $user->name }}" class="avatar avatar-sm pull-up">
-                                        <div class="avatar-content">{{ getInitialName($user->name) }}</div>
-                                    </li>
-                                @endforeach
-                            </ul>
+                            @if ($role->name === 'Superadmin')
+                                <ul class="list-unstyled d-flex align-items-center avatar-group mb-0">
+                                    @foreach ($role->users as $user)
+                                        <li data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top"
+                                            title="{{ $user->name }}" class="avatar avatar-sm pull-up">
+                                            <div class="avatar-content">{{ getInitialName($user->name) }}</div>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
                         </div>
                         <div class="d-flex justify-content-between align-items-end mt-1 pt-25">
                             <div class="role-heading">
@@ -194,7 +196,7 @@
             @endif
         });
 
-        $('#role_id').on('change',function(){
+        $('#role_id').on('change', function() {
             roleId = $(this).val();
             tableMenu.DataTable().ajax.reload();
         });
