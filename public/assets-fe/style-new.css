@@ -387,7 +387,9 @@ a:hover {
     }
 
     .secondary-nav-item.active .submenu {
+        max-height: 1000px; 
         display: block;
+        overflow-y: auto;
     }
 
     .submenu-item {
@@ -414,6 +416,9 @@ a:hover {
     background: var(--primary-blue);
     padding: 15px 3%;
     position: relative;
+    /* max-height: 50vh; */
+    /* overflow-y: auto; */
+    overflow: visible;
 }
 
 .main-nav-items {
@@ -614,8 +619,15 @@ a:hover {
     .secondary-nav.active,
     .main-nav.active {
         display: block;
+        max-height: 70vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
-
+    .main-nav-items {
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+    }
     .secondary-nav-items,
     .nav-items {
         flex-direction: column;

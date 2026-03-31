@@ -663,8 +663,8 @@
 
             lockBodyScroll(shouldLock) {
                 if (this.isMobile) {
-                    document.body.style.overflow = shouldLock ? 'hidden' : '';
-                    document.documentElement.style.overflow = shouldLock ? 'hidden' : '';
+                    document.body.style.overflow = shouldLock ? 'hidden' : 'auto';
+                    document.documentElement.style.overflow = shouldLock ? 'hidden' : 'auto';
                 }
             }
 
