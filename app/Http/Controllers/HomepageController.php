@@ -44,6 +44,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
 
@@ -1033,27 +1034,27 @@ class HomepageController extends Controller
 
     public function indexPresidenpedia(Request $request)
     {
-        // Ambil semua daftar presiden
-        $data['listPresiden'] = PresidenPedia::orderBy('sort', 'asc')->get();
 
-        // Ambil slug dari request. Jika tidak ada, gunakan slug dari data pertama sebagai default.
-        $slug = $request->input('slug'); // Ambil dari input hidden 'slug'
+        $data['listPresiden'] = Cache::remember('list_presiden_dropdown', 3600, function () {
+            return PresidenPedia::select('nama_presiden', 'slug')->orderBy('sort', 'asc')->get();
+        });
 
-        // Jika slug kosong (mungkin saat pertama kali dibuka tanpa form submit),
-        // gunakan slug dari presiden pertama sebagai default.
-        if (empty($slug) && $data['listPresiden']->isNotEmpty()) {
-            $slug = $data['listPresiden']->first()->slug;
-        }
 
-        // Cari data berdasarkan slug yang didapat
-        $data['data'] = PresidenPedia::where('slug', $slug)->first();
+        $slug = $request->query('slug') ?? $data['listPresiden']->first()?->slug;
 
-        if ($data['data'] == null) {
+        if (!$slug) {
             return view('errors.404');
         }
 
-        // Agar tampilan dropdown kembali ke pilihan yang benar saat halaman di-load:
-        // Kirim slug yang saat ini aktif ke view
+
+        $data['data'] = Cache::remember("presiden_detail_{$slug}", 3600, function () use ($slug) {
+            return PresidenPedia::where('slug', $slug)->first();
+        });
+
+        if (!$data['data']) {
+            abort(404);
+        }
+
         $data['activeSlug'] = $slug;
 
         return view('fe.pages.presidenpedia.index', $data);
@@ -1276,6 +1277,11 @@ class HomepageController extends Controller
             return redirect()->back()->withErrors($validateData)->withInput();
         }
 
+        if (!auth()->user()->is_active) {
+        return redirect()->back()->with('error', 'Akun Anda belum diverifikasi. Silakan tunggu verifikasi dari admin sebelum mengajukan jadwal kunjungan.');
+        }
+
+
         // 1. Batas Kuota per sesi
         $limitKuota = 100;
 
@@ -1446,6 +1452,10 @@ class HomepageController extends Controller
 
         if ($validateData->fails()) {
             return redirect()->back()->withErrors($validateData)->withInput();
+        }
+
+        if (!auth()->user()->is_active) {
+        return redirect()->back()->with('error', 'Akun Anda belum diverifikasi. Silakan tunggu verifikasi dari admin sebelum mengajukan permintaan studi.');
         }
 
         $new = new PermintaanStudi();

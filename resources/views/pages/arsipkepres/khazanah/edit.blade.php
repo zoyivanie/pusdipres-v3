@@ -128,6 +128,16 @@
                                     </select>
                                 </div>
 
+                                <div class="col-12 col-sm-6 mb-1">
+                                    <label class="form-label">Kategori</label>
+                                    <select class="form-select" name="kategori">
+                                        <option value="">Pilih Kategori</option>
+                                        <option value="guide" {{ $data->kategori == 'guide' ? 'selected' : '' }}>Guide</option>
+                                        <option value="daftar" {{ $data->kategori == 'daftar' ? 'selected' : '' }}>Daftar</option>
+                                        <option value="inventaris" {{ $data->kategori == 'inventaris' ? 'selected' : '' }}>Inventaris</option>
+                                    </select>
+                                </div>
+
                             </div>
                         </form>
 
@@ -407,6 +417,9 @@
                     status: {
                         required: true
                     },
+                    kategori: {
+                        required: true
+                    },
                     content: {
                         required: true,
                         minlength: 10
@@ -423,6 +436,9 @@
                     },
                     status: {
                         required: "Status harus diisi"
+                    },
+                    kategori: {
+                        required: "Kategori harus diisi"
                     },
                     content: {
                         required: "Deskripsi harus diisi",

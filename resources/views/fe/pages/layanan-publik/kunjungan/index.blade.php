@@ -253,30 +253,43 @@
 
 
                         {{-- Tombol dan Catatan --}}
-                        @if (!Auth::check())
-                            <p class="text-sm text-gray-600 pt-4">
-                                Sebelum reservasi jadwal, Daftar atau Login menggunakan akunmu dulu ya
-                            </p>
-                        @endif
                         <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 pt-2">
-                            {!! RecaptchaV3::field('register') !!}
-                            @if (Auth::check())
-                                <button type="submit"
-                                    class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base  rounded-xl
-                                    border !border-black hover:bg-white hover:!text-black hover:border-black
-                                    transition duration-200 focus:outline-none mr-4">
-                                    Buat Jadwal
-                                </button>
-                            @endif
-                            @if (!Auth::check())
-                                <a href="{{ route('register') }}"
-                                    class="w-full sm:w-auto px-6 py-3 px-6 py-3 bg-black text-white text-base text-center rounded-xl
-                                    border !border-black hover:bg-white hover:!text-black hover:border-black
-                                    transition duration-200 focus:outline-none">
-                                    Daftar
-                                </a>
-                            @endif
-                        </div>
+    {!! RecaptchaV3::field('register') !!}
+
+    @if (!Auth::check())
+        {{-- Belum login --}}
+        <a href="{{ route('register') }}"
+            class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base text-center rounded-xl
+            border !border-black hover:bg-white hover:!text-black hover:border-black
+            transition duration-200 focus:outline-none">
+            Daftar
+        </a>
+
+    @elseif (!auth()->user()->is_active)
+        {{-- Sudah login tapi belum diverifikasi --}}
+        <div class="w-full p-4 bg-yellow-50 border border-yellow-300 rounded-xl text-sm text-yellow-800">
+            <div class="flex items-start gap-2">
+                <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                </svg>
+                <div>
+                    <p class="font-semibold">Akun Anda belum diverifikasi</p>
+                    <p class="mt-1 text-yellow-700">Silakan tunggu verifikasi dari admin sebelum mengajukan jadwal kunjungan.</p>
+                </div>
+            </div>
+        </div>
+
+    @else
+        {{-- Sudah login dan sudah diverifikasi --}}
+        <button type="submit"
+            class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl
+            border !border-black hover:bg-white hover:!text-black hover:border-black
+            transition duration-200 focus:outline-none mr-4">
+            Buat Jadwal
+        </button>
+    @endif
+</div>
                     </form>
                 </div>
             </div>

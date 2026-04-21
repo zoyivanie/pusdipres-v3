@@ -103,7 +103,7 @@
                                         </div>
                                     </div>
                                 </div>
-                               
+
                                 {{-- <div class="col-12 col-sm-6 mb-1">
                                     <label class="form-label">Dokumen</label>
                                     <input type="file" class="form-control" name="dokumen" placeholder="Dokumen"
@@ -122,6 +122,16 @@
                                         <option value="">Pilih Status</option>
                                         <option value="1">Aktif</option>
                                         <option value="0">Tidak Aktif</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 col-sm-6 mb-1">
+                                    <label class="form-label">Jenis</label>
+                                    <select class="form-select" name="jenis">
+                                        <option value="">Pilih Jenis</option>
+                                        <option value="guide">Guide</option>
+                                        <option value="daftar">Daftar</option>
+                                        <option value="inventaris">Inventaris</option>
                                     </select>
                                 </div>
 

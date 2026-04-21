@@ -87,6 +87,7 @@ class ArsipKepresController extends Controller
         $validatedData = Validator::make($request->all(), [
             'judul' => 'required',
             // 'dokumen' => 'required|mimes:pdf|max:51200',
+            'jenis' => 'required|in:guide,daftar,inventaris',
             'thumbnail' => 'required|mimes:jpeg,jpg,png|max:51200',
         ]);
 
@@ -117,6 +118,7 @@ class ArsipKepresController extends Controller
         $khazanahArsip->thumbnail = $directory . $thumbnailName;
         $khazanahArsip->deskripsi = $request->content;
         $khazanahArsip->is_active = $request->status;
+        $khazanahArsip->jenis = $request->jenis;
         $khazanahArsip->created_by = auth()->user()->id;
         $khazanahArsip->save();
 
@@ -341,6 +343,7 @@ class ArsipKepresController extends Controller
 
         $validatedData = Validator::make($request->all(), [
             'judul' => 'required',
+            'jenis' => 'required|in:guide,daftar,inventaris',
             'thumbnail' => 'mimes:jpeg,jpg,png|max:51200',
         ]);
 
@@ -374,6 +377,7 @@ class ArsipKepresController extends Controller
             $khazanah->slug = \Str::slug($request->judul);
             $khazanah->deskripsi = $request->content;
             $khazanah->is_active = $request->status;
+            $khazanah->kategori = $request->kategori;
             $khazanah->created_by = auth()->user()->id;
             $khazanah->save();
 
@@ -464,6 +468,8 @@ class ArsipKepresController extends Controller
             'judul' => 'required',
             'dokumen' => 'required|mimes:pdf|max:51200',
             'thumbnail' => 'required|mimes:jpeg,jpg,png|max:51200',
+            'kategori' => 'required|in:katalog,naskah-sumber',
+            'jenis' => 'nullable|in:pameran,brosur',
         ]);
 
         if ($validatedData->fails()) {
@@ -494,6 +500,8 @@ class ArsipKepresController extends Controller
         $naskah->thumbnail = $directory . $thumbnailName;
         $naskah->deskripsi = $request->content;
         $naskah->is_active = $request->status;
+        $naskah->kategori = $request->kategori;
+        $naskah->jenis = $request->jenis;
         $naskah->created_by = auth()->user()->id;
         $naskah->save();
 
@@ -508,7 +516,6 @@ class ArsipKepresController extends Controller
             $dok->naskah_id = $naskah->id;
             $dok->save();
         }
-
 
 
         return redirect()->route('arsip-kepresidenan.naskah.index')->with('success', 'Data berhasil disimpan');
