@@ -94,12 +94,28 @@
                                             <div id="full-wrapper">
                                                 <div id="full-container">
                                                     <div class="editor">
-                                                       
+
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                                <div class="col-12 col-sm-6 mb-1">
+                                    <label for="">Kategori</label>
+                                    <select class="form-select" name="kategori">
+                                        <option value="">Pilih Kategori</option>
+                                        <option value="katalog">Katalog</option>
+                                        <option value="naskah-sumber">Naskah Sumber</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-6 mb-1">
+                                    <label for="">Jenis</label>
+                                    <select class="form-select" name="jenis">
+                                        <option value="">Pilih Jenis</option>
+                                        <option value="pameran">Pameran</option>
+                                        <option value="brosur">Brosur</option>
+                                    </select>
                                 </div>
                                 <div class="col-12 col-sm-6 mb-1">
                                     <label class="form-label">Dokumen</label>
@@ -112,7 +128,7 @@
                                         Format file harus berupa pdf
                                     </small>
                                 </div>
-                               
+
                                 <div class="col-12 col-sm-6 mb-1">
                                     <label class="form-label">Status</label>
                                     <select class="form-select" name="status">
@@ -121,7 +137,9 @@
                                         <option value="0">Tidak Aktif</option>
                                     </select>
                                 </div>
-                                
+
+
+
                             </div>
                         </form>
 
@@ -342,6 +360,9 @@
                     dokumen: {
                         required: true,
                     },
+                    kategori: {
+                        required: true
+                    },
                     status: {
                         required: true
                     }
@@ -358,6 +379,9 @@
                     },
                     dokumen: {
                         required: "Dokumen harus diisi",
+                    },
+                    kategori: {
+                        required: "Kategori harus diisi"
                     },
                     status: {
                         required: "Status harus diisi"
