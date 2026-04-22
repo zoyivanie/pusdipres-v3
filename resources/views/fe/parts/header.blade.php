@@ -160,7 +160,6 @@
                     <a href="{{ route('publikasi.jaspres') }}" class="submenu-item">Jasa Presiden</a>
                     <a href="{{ route('publikasi.top') }}" class="submenu-item">Top Secret</a>
                     <a href="{{ route('publikasi.diskusi') }}" class="submenu-item">Diskusi Online Pusdipres</a>
-                    <a href="{{ route('publikasi.wawancara') }}" class="submenu-item">Wawancara Sejarah Lisan</a>
                     <a href="{{ route('publikasi.berita') }}" class="submenu-item">Berita</a>
                     <a href="{{ route('publikasi.event') }}" class="submenu-item">Event</a>
                 </div>
