@@ -6,12 +6,12 @@
         <div class="flex items-center mb-8">
             <div class="border-l-4 border-[#FF2400] h-4 mr-2"></div>
             <h1 class="text-lg md:text-lg font-semibold uppercase">
-                Arsip Hari Ini (Seri Presiden)
+                Arsip Presiden Hari Ini
             </h1>
         </div>
         <div class="w-full text-justify space-y-2 mb-8">
             <p>
-                <strong>Arsip Hari Ini (AHI Seri Presiden)</strong> adalah sebuah inisiatif yang bertujuan untuk
+                <strong>Arsip Presiden Hari Ini</strong> adalah sebuah inisiatif yang bertujuan untuk
                 mendokumentasikan dan menyoroti momen-momen penting dalam kepresidenan Indonesia. Program ini memberikan
                 pandangan mendalam tentang berbagai aktivitas, keputusan, dan kebijakan yang diambil oleh para pemimpin
                 tertinggi negara dalam upaya mereka untuk membentuk masa depan Indonesia. Dengan mengumpulkan dan menyajikan
@@ -21,7 +21,7 @@
             </p>
 
             <p>
-                Selain itu, Arsip Hari Ini (AHI seri Presiden) juga menyoroti kontribusi masing-masing presiden terhadap
+                Selain itu, Arsip Presiden Hari Ini juga menyoroti kontribusi masing-masing presiden terhadap
                 pembangunan negara dan upaya mereka dalam menangani tantangan-tantangan utama yang dihadapi bangsa. Dari
                 masa
                 kemerdekaan hingga era modern, seri ini menyajikan perjalanan panjang dan dinamis Indonesia melalui lensa

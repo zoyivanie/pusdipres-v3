@@ -140,8 +140,7 @@
                 <div class="submenu">
                     <a href="<?php echo e(route('pameran.arsip-tetap-soekarno')); ?>" class="submenu-item">MEMORY OF THE WORLD -
                         TO BUILD THE WORLD A NEW</a>
-                    <a href="<?php echo e(route('pameran.arsip-hariini')); ?>" class="submenu-item">ARSIP HARI INI (SERI
-                        PRESIDEN)</a>
+                    <a href="<?php echo e(route('pameran.arsip-hariini')); ?>" class="submenu-item">ARSIP PRESIDEN HARI INI</a>
                     <a href="<?php echo e(route('pameran.cagar-budaya')); ?>" class="submenu-item">GEDUNG CAGAR BUDAYA ANRI</a>
                     <a href="https://arsipkepresidenan.anri.go.id/" target="_black" class="submenu-item">PAMERAN
                         VIRTUAL ARSIP PRESIDEN SUKARNO</a>
@@ -160,7 +159,6 @@
                     <a href="<?php echo e(route('publikasi.jaspres')); ?>" class="submenu-item">Jasa Presiden</a>
                     <a href="<?php echo e(route('publikasi.top')); ?>" class="submenu-item">Top Secret</a>
                     <a href="<?php echo e(route('publikasi.diskusi')); ?>" class="submenu-item">Diskusi Online Pusdipres</a>
-                    <a href="<?php echo e(route('publikasi.wawancara')); ?>" class="submenu-item">Wawancara Sejarah Lisan</a>
                     <a href="<?php echo e(route('publikasi.berita')); ?>" class="submenu-item">Berita</a>
                     <a href="<?php echo e(route('publikasi.event')); ?>" class="submenu-item">Event</a>
                 </div>
@@ -663,8 +661,8 @@
 
             lockBodyScroll(shouldLock) {
                 if (this.isMobile) {
-                    document.body.style.overflow = shouldLock ? 'hidden' : '';
-                    document.documentElement.style.overflow = shouldLock ? 'hidden' : '';
+                    document.body.style.overflow = shouldLock ? 'hidden' : 'auto';
+                    document.documentElement.style.overflow = shouldLock ? 'hidden' : 'auto';
                 }
             }
 

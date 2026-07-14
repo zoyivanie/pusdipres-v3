@@ -45,34 +45,53 @@
                         </a>
                     </div>
                 <?php else: ?>
-                    <div class="relative w-full px-8">
-                        <h2 class="text-lg font-semibold text-gray-800 mb-4 text-left">Keperluan Studi</h2>
+                    <?php if(!auth()->user()->is_active): ?>
+                        
+                        <div class="p-2 mb-8 bg-yellow-400 rounded-full">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z">
+                                </path>
+                            </svg>
+                        </div>
+                        <p class="mb-6 text-xl font-medium text-gray-600">
+                            Akun Anda sedang menunggu verifikasi dari admin. <br>
+                            Anda belum dapat mengajukan permintaan studi.
+                        </p>
+                        <p class="text-sm text-gray-400">Silakan hubungi admin jika proses verifikasi terlalu lama.</p>
+                    <?php else: ?>
+                        
+                        <div class="relative w-full px-8">
+                            <h2 class="text-lg font-semibold text-gray-800 mb-4 text-left">Keperluan Studi</h2>
 
-                        <form action="<?php echo e(route('layanan.publik.permintaan-studi.store')); ?>" method="POST"
-                            id="form_permintaan_studi" class="flex flex-col md:flex-row items-start md:items-end gap-4">
-                            <?php echo csrf_field(); ?>
-                            <?php echo view('honeypot::honeypotFormFields'); ?>
+                            <form action="<?php echo e(route('layanan.publik.permintaan-studi.store')); ?>" method="POST"
+                                id="form_permintaan_studi" class="flex flex-col md:flex-row items-start md:items-end gap-4">
+                                <?php echo csrf_field(); ?>
+                                <?php echo view('honeypot::honeypotFormFields'); ?>
 
-                            <div class="w-full lg:max-w-xs flex flex-col">
+                                <div class="w-full lg:max-w-xs flex flex-col">
 
-                                <?php if(session('success')): ?>
-                                    <div class="p-3 mb-4 text-sm text-green-700 bg-green-100 rounded-lg border border-green-200"
-                                        role="alert">
-                                        <strong>Sukses!</strong> Permintaan telah terkirim.
-                                        <div>Kami akan segera menghubungi Anda. Pastikan kontak Anda aktif.</div>
-                                    </div>
-                                <?php endif; ?>
+                                    <?php if(session('success')): ?>
+                                        <div class="p-3 mb-4 text-sm text-green-700 bg-green-100 rounded-lg border border-green-200"
+                                            role="alert">
+                                            <strong>Sukses!</strong> Permintaan telah terkirim.
+                                            <div>Kami akan segera menghubungi Anda. Pastikan kontak Anda aktif.</div>
+                                        </div>
+                                    <?php endif; ?>
 
-                                <?php if(session('error') || $errors->any()): ?>
-                                    <div class="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg border border-red-200"
-                                        role="alert">
-                                        <strong>Gagal!</strong> Mohon pilih keperluan studi terlebih dahulu.
-                                    </div>
-                                <?php endif; ?>
+                                    <?php if(session('error') || $errors->any()): ?>
+                                        <div class="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg border border-red-200"
+                                            role="alert">
+                                            <strong>Gagal!</strong>
+                                            <?php echo e(session('error') ?? 'Mohon pilih keperluan studi terlebih dahulu.'); ?>
 
-                                <div class="relative">
-                                    <select
-                                        class="w-full text-sm px-4 py-3 border <?php $__errorArgs = ['keperluan_studi'];
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <div class="relative">
+                                        <select
+                                            class="w-full text-sm px-4 py-3 border <?php $__errorArgs = ['keperluan_studi'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -80,23 +99,24 @@ $message = $__bag->first($__errorArgs[0]); ?> border-red-500 <?php else: ?> bord
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?> rounded-lg shadow-sm focus:outline-none focus:ring-1 focus:ring-black"
-                                        name="keperluan_studi" id="keperluan_studi">
-                                        <option value="">Pilih</option>
-                                        <option value="essay">Essay</option>
-                                        <option value="jurnal">Jurnal</option>
-                                        <option value="skripsi">Skripsi</option>
-                                        <option value="tesis">Tesis</option>
-                                        <option value="disertasi">Disertasi</option>
-                                    </select>
+                                            name="keperluan_studi" id="keperluan_studi">
+                                            <option value="">Pilih</option>
+                                            <option value="essay">Essay</option>
+                                            <option value="jurnal">Jurnal</option>
+                                            <option value="skripsi">Skripsi</option>
+                                            <option value="tesis">Tesis</option>
+                                            <option value="disertasi">Disertasi</option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <button type="submit"
-                                class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl border border-black hover:bg-white hover:text-black transition duration-200 focus:outline-none mb-[2px]">
-                                Kirim
-                            </button>
-                        </form>
-                    </div>
+                                <button type="submit"
+                                    class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl border border-black hover:bg-white hover:text-black transition duration-200 focus:outline-none mb-[2px]">
+                                    Kirim
+                                </button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>

@@ -168,7 +168,7 @@
                             <label for="sesi" class="block text-base font-bold text-gray-700 mb-1">
                                 Tanggal Kunjungan
                             </label>
-                            <input type="date" id="tanggal_kunjungan" name="tanggal_kunjungan"
+                            <input type="date" id="tanggal_kunjungan" name="tanggal_kunjungan" value="<?php echo e(old('tanggal_kunjungan')); ?>"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Tanggal Kunjungan">
                         </div>
@@ -180,8 +180,10 @@
                             <select name="waktu_kunjungan" id="waktu_kunjungan"
                                 class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-400 focus:outline-none focus:ring-1 focus:ring-black sm:text-sm rounded-md shadow-sm border">
                                 <option value="">Sesi Kunjungan</option>
-                                <option value="pagi">Pagi</option>
-                                <option value="siang">Siang</option>
+                                <option value="pagi" <?php echo e(old('waktu_kunjungan') == 'pagi' ? 'selected' : ''); ?>>Pagi
+                                </option>
+                                <option value="siang" <?php echo e(old('waktu_kunjungan') == 'siang' ? 'selected' : ''); ?>>Siang
+                                </option>
                             </select>
                         </div>
 
@@ -194,7 +196,11 @@
                                 class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-400 focus:outline-none focus:ring-1 focus:ring-black sm:text-sm rounded-md shadow-sm border">
                                 <option value="">Tujuan Kegiatan</option>
                                 <?php $__currentLoopData = $tempatKunjungan; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <option value="<?php echo e($item->id); ?>"><?php echo e($item->nama); ?></option>
+                                    <option value="<?php echo e($item->id); ?>"
+                                        <?php echo e(old('tujuan_kunjungan') == $item->id ? 'selected' : ''); ?>>
+                                        <?php echo e($item->nama); ?>
+
+                                    </option>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </select>
                         </div>
@@ -207,10 +213,16 @@
                             <select id="kegiatan_kunjungan" name="kegiatan_kunjungan"
                                 class="mt-1 block w-full pl-3 pr-10 py-3 text-base border-gray-400 focus:outline-none focus:ring-1 focus:ring-black sm:text-sm rounded-md shadow-sm border">
                                 <option value="">Kegiatan Kunjungan</option>
-                                <option value="kunjungan wisata">Kunjungan Wisata</option>
-                                <option value="peliputan">Peliputan</option>
-                                <option value="kegiatan fotografi">Kegiatan Fotografi</option>
-                                <option value="lainnya">Lainnya</option>
+                                <option value="kunjungan wisata"
+                                    <?php echo e(old('kegiatan_kunjungan') == 'kunjungan wisata' ? 'selected' : ''); ?>>Kunjungan Wisata
+                                </option>
+                                <option value="peliputan" <?php echo e(old('kegiatan_kunjungan') == 'peliputan' ? 'selected' : ''); ?>>
+                                    Peliputan</option>
+                                <option value="kegiatan fotografi"
+                                    <?php echo e(old('kegiatan_kunjungan') == 'kegiatan fotografi' ? 'selected' : ''); ?>>Kegiatan
+                                    Fotografi</option>
+                                <option value="lainnya" <?php echo e(old('kegiatan_kunjungan') == 'lainnya' ? 'selected' : ''); ?>>
+                                    Lainnya</option>
                             </select>
                         </div>
                         
@@ -218,7 +230,7 @@
                             <label for="tujuan_lainnya" class="block text-base font-bold text-gray-700 mb-1">
                                 Masukkan Tujuan lain Anda
                             </label>
-                            <input type="text" id="tujuan_lainnya" name="tujuan_lainnya"
+                            <input type="text" id="tujuan_lainnya" name="tujuan_lainnya" value="<?php echo e(old('tujuan_lainnya')); ?>"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Tujuan Lainnya">
                         </div>
@@ -227,7 +239,7 @@
                             <label for="jumlah_pengunjung" class="block text-base font-bold text-gray-700 mb-1">
                                 Jumlah Pengunjung
                             </label>
-                            <input type="number" id="jumlah_pengunjung" name="jumlah_pengunjung"
+                            <input type="number" id="jumlah_pengunjung" name="jumlah_pengunjung" value="<?php echo e(old('jumlah_pengunjung')); ?>"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Jumlah Pengunjung">
                         </div>
@@ -236,38 +248,51 @@
                             <label for="nama_institusi" class="block text-base font-bold text-gray-700 mb-1">
                                 Nama Instansi/Komunitas/Perorangan
                             </label>
-                            <input type="text" id="nama_institusi" name="nama_institusi"
+                            <input type="text" id="nama_institusi" name="nama_institusi" value="<?php echo e(old('nama_institusi')); ?>"
                                 class="w-full p-3 border border-gray-400 rounded-lg text-sm text-gray-700 placeholder:text-gray-500 transition duration-150 focus:outline-none focus:ring-1 focus:ring-black"
                                 placeholder="Nama Instansi/Komunitas/Perorangan">
                         </div>
 
 
                         
-                        <?php if(!Auth::check()): ?>
-                            <p class="text-sm text-gray-600 pt-4">
-                                Sebelum reservasi jadwal, Daftar atau Login menggunakan akunmu dulu ya
-                            </p>
-                        <?php endif; ?>
                         <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 pt-2">
-                            <?php echo RecaptchaV3::field('register'); ?>
+    <?php echo RecaptchaV3::field('register'); ?>
 
-                            <?php if(Auth::check()): ?>
-                                <button type="submit"
-                                    class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base  rounded-xl
-                                    border !border-black hover:bg-white hover:!text-black hover:border-black
-                                    transition duration-200 focus:outline-none mr-4">
-                                    Buat Jadwal
-                                </button>
-                            <?php endif; ?>
-                            <?php if(!Auth::check()): ?>
-                                <a href="<?php echo e(route('register')); ?>"
-                                    class="w-full sm:w-auto px-6 py-3 px-6 py-3 bg-black text-white text-base text-center rounded-xl
-                                    border !border-black hover:bg-white hover:!text-black hover:border-black
-                                    transition duration-200 focus:outline-none">
-                                    Daftar
-                                </a>
-                            <?php endif; ?>
-                        </div>
+
+    <?php if(!Auth::check()): ?>
+        
+        <a href="<?php echo e(route('register')); ?>"
+            class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base text-center rounded-xl
+            border !border-black hover:bg-white hover:!text-black hover:border-black
+            transition duration-200 focus:outline-none">
+            Daftar
+        </a>
+
+    <?php elseif(!auth()->user()->is_active): ?>
+        
+        <div class="w-full p-4 bg-yellow-50 border border-yellow-300 rounded-xl text-sm text-yellow-800">
+            <div class="flex items-start gap-2">
+                <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                </svg>
+                <div>
+                    <p class="font-semibold">Akun Anda belum diverifikasi</p>
+                    <p class="mt-1 text-yellow-700">Silakan tunggu verifikasi dari admin sebelum mengajukan jadwal kunjungan.</p>
+                </div>
+            </div>
+        </div>
+
+    <?php else: ?>
+        
+        <button type="submit"
+            class="w-full sm:w-auto px-6 py-3 bg-black text-white text-base rounded-xl
+            border !border-black hover:bg-white hover:!text-black hover:border-black
+            transition duration-200 focus:outline-none mr-4">
+            Buat Jadwal
+        </button>
+    <?php endif; ?>
+</div>
                     </form>
                 </div>
             </div>

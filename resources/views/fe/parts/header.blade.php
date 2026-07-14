@@ -140,8 +140,7 @@
                 <div class="submenu">
                     <a href="{{ route('pameran.arsip-tetap-soekarno') }}" class="submenu-item">MEMORY OF THE WORLD -
                         TO BUILD THE WORLD A NEW</a>
-                    <a href="{{ route('pameran.arsip-hariini') }}" class="submenu-item">ARSIP HARI INI (SERI
-                        PRESIDEN)</a>
+                    <a href="{{ route('pameran.arsip-hariini') }}" class="submenu-item">ARSIP PRESIDEN HARI INI</a>
                     <a href="{{ route('pameran.cagar-budaya') }}" class="submenu-item">GEDUNG CAGAR BUDAYA ANRI</a>
                     <a href="https://arsipkepresidenan.anri.go.id/" target="_black" class="submenu-item">PAMERAN
                         VIRTUAL ARSIP PRESIDEN SUKARNO</a>

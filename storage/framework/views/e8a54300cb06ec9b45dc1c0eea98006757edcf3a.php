@@ -1,4 +1,3 @@
-
 <?php $__env->startSection('custom-css'); ?>
 <?php $__env->stopSection(); ?>
 <?php $__env->startSection('content'); ?>
@@ -16,6 +15,10 @@
                 </div>
                 <div data-tab-id="guide-arsip" class="main-tab-btn" role="tab" tabindex="0" onclick="changeTab(this)">
                     Guide Arsip
+                </div>
+                <div data-tab-id="wawancara-lisan" class="main-tab-btn" role="tab" tabindex="0"
+                    onclick="changeTab(this)">
+                    Wawancara Secara Lisan
                 </div>
             </div>
 
@@ -132,6 +135,28 @@
                         <div id="guide-arsip-paging" class="box-paging mt-8"></div>
                     </div>
                 </div>
+                <div data-tab-content-id="wawancara-lisan" class="tab-content p-4 rounded-lg hidden">
+                    <div class="w-full flex flex-col mb-12">
+                        <h3 class="text-xl font-semibold mb-2">Wawancara Sejarah Lisan</h3>
+                    </div>
+                    <div class="mb-6 w-full flex justify-end">
+                        <div
+                            class="relative flex items-center border border-gray-400 rounded-full py-3 px-3 w-full lg:w-[400px] sm:mx-0
+            focus-within:ring-2 focus-within:ring-black focus-within:border-transparent transition duration-300 ease-in-out">
+                            <svg class="w-5 h-5 text-gray-500 mr-3" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="pencarian_wawancara" placeholder="Cari Wawancara..."
+                                class="w-full text-sm placeholder-gray-500 focus:outline-none bg-transparent">
+                        </div>
+                    </div>
+                    <div id="wawancara-lisan-data"></div>
+                    <div class="flex justify-end">
+                        <div id="wawancara-lisan-paging" class="box-paging mt-8"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -165,6 +190,13 @@
                 dataId: '#guide-arsip-data',
                 pagingId: '#guide-arsip-paging',
                 inputId: '#pencarian_guide'
+            },
+            'wawancara-lisan': {
+                url: "<?php echo e(route('publikasi.wawancara.data')); ?>",
+                loaded: false,
+                dataId: '#wawancara-lisan-data',
+                pagingId: '#wawancara-lisan-paging',
+                inputId: '#pencarian_wawancara'
             }
         };
 
@@ -267,28 +299,29 @@
             fetchData(activeTab);
 
             // Terapkan event listener ke SEMUA input pencarian
-            ['#pencarian_daftar', '#pencarian_inventaris', '#pencarian_guide'].forEach(inputId => {
-                
-                // Handler yang akan dipanggil oleh debounce/change
-                const handleInput = () => {
-                    const tabId = $(inputId).closest('.tab-content').data('tab-content-id');
-                    
-                    // Hanya jalankan jika ini adalah tab yang aktif
-                    if (tabId === activeTab) {
-                        // 1. UPDATE KEYWORD GLOBAL DENGAN NILAI INPUT SAAT INI
-                        keyword = $(inputId).val() || '';
-                        
-                        // 2. Panggil fungsi pemuatan data
-                        fetchData(tabId);
-                    }
-                };
-                
-                // Event 'keyup' dengan debounce: Memicu pencarian saat user selesai mengetik
-                $(inputId).on('keyup', debounce(handleInput, 400)); 
+            ['#pencarian_daftar', '#pencarian_inventaris', '#pencarian_guide', '#pencarian_wawancara'].forEach(
+                inputId => {
 
-                // Event 'change': Memicu pencarian saat user menekan Enter atau input kehilangan fokus
-                $(inputId).on('change', handleInput);
-            });
+                    // Handler yang akan dipanggil oleh debounce/change
+                    const handleInput = () => {
+                        const tabId = $(inputId).closest('.tab-content').data('tab-content-id');
+
+                        // Hanya jalankan jika ini adalah tab yang aktif
+                        if (tabId === activeTab) {
+                            // 1. UPDATE KEYWORD GLOBAL DENGAN NILAI INPUT SAAT INI
+                            keyword = $(inputId).val() || '';
+
+                            // 2. Panggil fungsi pemuatan data
+                            fetchData(tabId);
+                        }
+                    };
+
+                    // Event 'keyup' dengan debounce: Memicu pencarian saat user selesai mengetik
+                    $(inputId).on('keyup', debounce(handleInput, 400));
+
+                    // Event 'change': Memicu pencarian saat user menekan Enter atau input kehilangan fokus
+                    $(inputId).on('change', handleInput);
+                });
         });
 
         // Event Listener untuk Pagination
