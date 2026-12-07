@@ -1,0 +1,124 @@
+PUSDIPRES — FRONTEND FIGMA v2
+
+Paket patch untuk source Laravel Pusdipres yang Anda kirim.
+Ini bukan proyek Laravel lengkap. Gunakan bersama proyek asli.
+
+CARA PASANG
+1. Simpan cadangan proyek Anda.
+2. Ekstrak ZIP ini. Salin folder resources dan public ke root proyek Laravel
+   (folder yang berisi artisan). Gabungkan folder dan timpa file yang sama.
+   Jangan mengganti seluruh folder resources/public dengan folder patch.
+3. Jalankan: php artisan view:clear
+4. Muat ulang browser (Ctrl+F5).
+Tidak perlu migrasi database atau npm build untuk aset baru ini.
+Jika sebelumnya memasang paket Beranda, gunakan frontend v2 ini sebagai penggantinya.
+Paket ini tidak memuat controller. Perubahan controller dari paket sebelumnya
+juga tidak dibutuhkan oleh frontend v2.
+
+CAKUPAN
+- Beranda lengkap, navbar/dropdown, footer, pencarian dan dialog layanan.
+- Presidenpedia: pilihan presiden, daftar isi dan subbagian yang bisa diklik,
+  narasi dari CMS, koleksi terkait bagian aktif, pembesaran gambar, dokumen,
+  linimasa, serta tautan permintaan studi.
+- Kunjungan: jadwal, kalender, panduan pengajuan dan form dengan field backend lama.
+- Login: halaman dan dialog masuk menggunakan endpoint login yang sudah ada.
+- Layout publik bersama diperbarui, sehingga halaman publik lain memakai navbar
+  dan footer baru. Isi halaman lain tetap menggunakan template/CMS yang ada;
+  tidak tersedia desain halaman penuh terpisah untuk semuanya pada acuan terbaca.
+- Aset gambar Figma dan font lokal Poppins/Inter disertakan beserta lisensinya.
+- Controller, model, route, migrasi, database dan dashboard admin tidak diubah.
+
+PENYESUAIAN TANPA PERUBAHAN BACKEND
+- Daftar presiden/narasi/dokumen/linimasa mengikuti data CMS saat ini. Koleksi
+  menampilkan gambar dan dokumen yang benar-benar ada pada bagian terpilih.
+  Jika kosong, halaman menampilkan pesan kosong, bukan arsip contoh dari Figma.
+- Agenda hanya menampilkan Event yang disediakan controller beranda lama
+  (saat ini Event terbaru), bukan enam agenda contoh yang dibuat-buat.
+- Nama, email dan WhatsApp pengajuan kunjungan mengikuti akun pengguna.
+  Perubahan kontak dilakukan lewat profil, sesuai penyimpanan backend saat ini.
+- Kalender menampilkan jadwal dari endpoint lama. Penanda kegiatan bukan
+  informasi kuota; server tetap memeriksa kapasitas saat pengajuan.
+- Form kunjungan hanya bisa diajukan oleh akun terverifikasi; aturan server
+  dan pilihan tempat/kegiatan yang lama tetap dipakai.
+
+VALIDASI DAN BATASAN
+- Pratinjau HTML dengan data uji diperiksa pada lebar 1440, 768 dan 390 piksel.
+  Tidak ditemukan overflow horizontal, aset gambar hilang atau error JavaScript.
+- Kalender lintas bulan, pilihan tanggal, field kegiatan lainnya, tampilan
+  pengguna tamu, sinkronisasi daftar isi/koleksi dan pembesaran gambar diuji.
+- Ekspresi PHP yang diperiksa lolos parser. Backend dibandingkan dengan ZIP asli
+  dan tidak berubah. Ini bukan hasil pengujian integrasi Laravel.
+- PHP/Laravel dan database tidak tersedia untuk dijalankan di lingkungan ini.
+  Setelah pemasangan, uji login, kunjungan, pencarian, kritik/saran serta data
+  masing-masing presiden menggunakan database dan konfigurasi lokal Anda.
+- Batas panggilan Figma tercapai sebelum detail dialog Hubungi Kami dan
+  Permintaan Studi dapat diverifikasi penuh. Hubungi Kami memakai dialog
+  fungsional; Permintaan Studi tetap membuka layanan lama. Dua bagian tersebut
+  belum dapat diklaim identik dengan desain Figma.
+- Pratinjau dan data contoh pengujian tidak dimasukkan ke paket produksi.
+
+DAFTAR FILE
+public/assets-fe/figma-home/FONT-LICENSE.txt
+public/assets-fe/figma-home/INTER-LICENSE.txt
+public/assets-fe/figma-home/frontend.css
+public/assets-fe/figma-home/frontend.js
+public/assets-fe/figma-home/home.css
+public/assets-fe/figma-home/home.js
+public/assets-fe/figma-home/imgArrow1.svg
+public/assets-fe/figma-home/imgBg12.png
+public/assets-fe/figma-home/imgBg21.png
+public/assets-fe/figma-home/imgEllipse1.svg
+public/assets-fe/figma-home/imgEllipse2.svg
+public/assets-fe/figma-home/imgFotoLayanan.png
+public/assets-fe/figma-home/imgFotoLayanan1.png
+public/assets-fe/figma-home/imgFotoLayanan2.png
+public/assets-fe/figma-home/imgFrame8.png
+public/assets-fe/figma-home/imgFrameBiruAnri1.png
+public/assets-fe/figma-home/imgImage5.png
+public/assets-fe/figma-home/imgImage6.png
+public/assets-fe/figma-home/imgImage7.png
+public/assets-fe/figma-home/imgImage8.png
+public/assets-fe/figma-home/imgImage9.png
+public/assets-fe/figma-home/imgIndonesianNationalArchivesInJakarta1.png
+public/assets-fe/figma-home/imgLapor1.png
+public/assets-fe/figma-home/imgLayananKunjungan.svg
+public/assets-fe/figma-home/imgLayananPerpustakaan.svg
+public/assets-fe/figma-home/imgLogoAnriKotak2.png
+public/assets-fe/figma-home/imgSearchInterfaceSymbol1.png
+public/assets-fe/figma-home/imgSejarahNusantara1.png
+public/assets-fe/figma-home/imgUntitledDesign12.png
+public/assets-fe/figma-home/imgWbs1.png
+public/assets-fe/figma-home/imgWhatsApp.png
+public/assets-fe/figma-home/inter-latin-400-normal.woff2
+public/assets-fe/figma-home/inter-latin-500-normal.woff2
+public/assets-fe/figma-home/inter-latin-600-normal.woff2
+public/assets-fe/figma-home/inter-latin-700-normal.woff2
+public/assets-fe/figma-home/poppins-latin-400-normal.woff2
+public/assets-fe/figma-home/poppins-latin-500-normal.woff2
+public/assets-fe/figma-home/poppins-latin-600-normal.woff2
+public/assets-fe/figma-home/poppins-latin-700-normal.woff2
+public/assets-fe/figma-home/presidents/2-2460-imgAbdurrahmanWahid.png
+public/assets-fe/figma-home/presidents/2-2460-imgBJHabibie.png
+public/assets-fe/figma-home/presidents/2-2460-imgImage1.png
+public/assets-fe/figma-home/presidents/2-2460-imgImage2.png
+public/assets-fe/figma-home/presidents/2-2460-imgImage3.png
+public/assets-fe/figma-home/presidents/2-2460-imgImage4.png
+public/assets-fe/figma-home/presidents/2-2460-imgIrSoekarno.png
+public/assets-fe/figma-home/presidents/2-2460-imgSoeharto.png
+public/assets-fe/figma-home/presidents/2-2460-imgVector.svg
+public/assets-fe/figma-home/presidents/2-2552-imgSvg.svg
+public/assets-fe/figma-home/presidents/2-2552-imgSvg1.svg
+public/assets-fe/figma-home/presidents/2-2552-imgSvg2.svg
+resources/views/fe/home-figma.blade.php
+resources/views/fe/home-without-footer.blade.php
+resources/views/fe/home-without-header.blade.php
+resources/views/fe/home.blade.php
+resources/views/fe/home2.blade.php
+resources/views/fe/pages/auth/login.blade.php
+resources/views/fe/pages/home.blade.php
+resources/views/fe/pages/layanan-publik/kunjungan/index.blade.php
+resources/views/fe/pages/presidenpedia/index.blade.php
+resources/views/fe/parts/figma-presidents.php
+resources/views/fe/parts/home-figma-dialogs.blade.php
+resources/views/fe/parts/home-figma-footer.blade.php
+resources/views/fe/parts/home-figma-header.blade.php

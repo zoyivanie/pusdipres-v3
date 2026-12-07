@@ -219,7 +219,7 @@
                             @endphp
 
                             {{-- Ini adalah link individual yang akan ditata di dalam slide --}}
-                            <a href="{{ $url }}" class="link-terkait-card">
+                            <a href="{{ $url }}" class="link-terkait-card" target="_blank">
                                 <img src="{{ asset($image_path) }}" alt="Link Terkait">
                             </a>
                         @endforeach

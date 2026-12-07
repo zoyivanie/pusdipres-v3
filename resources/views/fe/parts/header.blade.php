@@ -213,6 +213,9 @@
             <li class="main-nav-item">
                 <a href="{{ route('layanan.publik.permintaan-studi') }}" style="color: white;"> PERMINTAAN STUDI</a>
             </li>
+	     <li class="main-nav-item">
+                <a href="https://perpustakaan.anri.go.id/" target="_blank"  style="color: white;"> PERPUSTAKAAN</a>
+            </li>
         </ul>
     </nav>
 </header>

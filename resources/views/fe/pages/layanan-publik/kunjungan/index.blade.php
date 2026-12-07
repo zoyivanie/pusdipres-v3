@@ -216,9 +216,9 @@
                                 </option>
                                 <option value="peliputan" {{ old('kegiatan_kunjungan') == 'peliputan' ? 'selected' : '' }}>
                                     Peliputan</option>
-                                <option value="kegiatan fotografi"
-                                    {{ old('kegiatan_kunjungan') == 'kegiatan fotografi' ? 'selected' : '' }}>Kegiatan
-                                    Fotografi</option>
+                                <option value="kegiatan fotografi (Nonkomersial)"
+                                    {{ old('kegiatan_kunjungan') == 'kegiatan fotografi (Nonkomersial)' ? 'selected' : '' }}>Kegiatan
+                                    Fotografi (Nonkomersial)</option>
                                 <option value="lainnya" {{ old('kegiatan_kunjungan') == 'lainnya' ? 'selected' : '' }}>
                                     Lainnya</option>
                             </select>

@@ -118,7 +118,6 @@ class LayananPublikController extends Controller
 
         $q = LayananPublikKunjungan::where('status', $status) // Filter berdasarkan tab yang dipilih
             ->orderBy('tanggal_kunjungan', 'asc')
-            ->orderBy('created_at', 'asc')
             ->get();
 
         return DataTables::of($q)

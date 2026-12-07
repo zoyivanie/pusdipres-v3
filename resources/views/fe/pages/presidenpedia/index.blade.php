@@ -67,19 +67,22 @@
                 </h1>
             </div>
         </div>
-        <div id="main-tabs-container" class="w-full mb-8">
-            <div id="main-tabs-header" class="flex border border-[#008BD2] rounded-xl overflow-x-auto lg:w-[85%]">
 
-                @foreach ($data->submenu as $key => $item)
-                    {{-- Menggunakan $item->slug sebagai ID unik untuk setiap tab --}}
-                    <div data-tab-id="{{ $item->slug }}" class="main-tab-btn {{ $key == 0 ? 'active' : '' }}"
-                        role="tab" {{-- tabindex harusnya 0 untuk yang aktif, dan -1 untuk yang tidak aktif --}} tabindex="{{ $key == 0 ? '0' : '-1' }}"
-                        onclick="changeTab(this)">
-                        {{ $item->nama_menu }}
-                    </div>
-                @endforeach
 
+        <div id="main-tabs-container" class="w-full max-w-7xl mx-auto px-4 mb-8">
+    <!-- CONTAINER GRID 4 KOLOM (Rata Tengah) -->
+    <div id="main-tabs-header" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 justify-center mx-auto mb-8">
+        @foreach ($data->submenu as $key => $item)
+            <div data-tab-id="{{ $item->slug }}" 
+                 class="main-tab-btn {{ $key == 0 ? 'active' : '' }} flex items-center justify-center text-center px-3 py-2.5 min-h-[68px] text-xs sm:text-sm font-medium border border-[#008BD2] rounded-xl cursor-pointer transition-all duration-200 hover:bg-[#d9eff8]"
+                 role="tab" 
+                 tabindex="{{ $key == 0 ? '0' : '-1' }}"
+                 onclick="changeTab(this)">
+                {{ $item->nama_menu }}
             </div>
+        @endforeach
+    </div>
+
 
             <!-- CONTENT AREA (Level 1) -->
             <div id="main-tabs-content" class="w-full mt-8">

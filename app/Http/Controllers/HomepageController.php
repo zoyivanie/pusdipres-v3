@@ -564,6 +564,7 @@ class HomepageController extends Controller
 
             $datas = $datas->where('is_active', 1)
                 ->where('jenis', 'daftar')
+                ->orderBy('created_at','desc')
                 ->paginate(6);
 
             $data['items'] = $datas;
@@ -590,6 +591,7 @@ class HomepageController extends Controller
 
             $datas = $datas->where('is_active', 1)
                 ->where('jenis', 'inventaris')
+                ->orderBy('created_at', 'desc')
                 ->paginate(6);
 
             $data['items'] = $datas;
@@ -616,6 +618,7 @@ class HomepageController extends Controller
 
             $datas = $datas->where('is_active', 1)
                 ->where('jenis', 'guide')
+                ->orderBy('created_at', 'desc')
                 ->paginate(6);
 
             $data['items'] = $datas;
@@ -824,7 +827,7 @@ class HomepageController extends Controller
                 });
             }
 
-            $datas = $datas->where('is_active', 1)->paginate(5);
+            $datas = $datas->where('is_active', 1)->orderBy('tanggal_acara', 'desc')->paginate(5);
 
             $data['items'] = $datas;
             $data['view_list'] = view('fe.pages.publikasi.event_data', $data)->render();
@@ -863,7 +866,7 @@ class HomepageController extends Controller
             });
         }
 
-        $datas = $query->where('is_active', 1)->paginate(6);
+        $datas = $query->where('is_active', 1)->orderBy('created_at', 'desc')->paginate(6);
 
         $data['items'] = $datas;
         $data['view_list'] = view('fe.pages.publikasi.jasa_presiden_data', $data)->render();
@@ -897,7 +900,7 @@ class HomepageController extends Controller
                 });
             }
 
-            $datas = $datas->where('is_active', 1)->paginate(5);
+            $datas = $datas->where('is_active', 1)->orderBy('created_at','desc')->paginate(5);
 
             $data['items'] = $datas;
             $data['view_list'] = view('fe.pages.publikasi.top_data', $data)->render();
@@ -932,7 +935,7 @@ class HomepageController extends Controller
                 });
             }
 
-            $datas = $datas->where('is_active', 1)->paginate(5);
+            $datas = $datas->where('is_active', 1)->orderBy('created_at', 'desc')->paginate(5);
 
             $data['items'] = $datas;
             $data['view_list'] = view('fe.pages.publikasi.diskusi_data', $data)->render();
@@ -967,7 +970,7 @@ class HomepageController extends Controller
                 });
             }
 
-            $datas = $datas->where('is_active', 1)->paginate(5);
+            $datas = $datas->where('is_active', 1)->orderBy('created_at', 'desc')->paginate(5);
 
             $data['items'] = $datas;
             $data['view_list'] = view('fe.pages.publikasi.wawancara_data', $data)->render();
@@ -1015,7 +1018,7 @@ class HomepageController extends Controller
                 });
             }
 
-            $datas = $datas->where('is_active', 1)->paginate(10);
+            $datas = $datas->where('is_active', 1)->orderBy('created_at','desc')->paginate(10);
 
             $data['items'] = $datas;
             $data['view_list'] = view('fe.pages.pameran_arsip.pameran_arsip_cagar_budaya_data', $data)->render();
@@ -1226,7 +1229,7 @@ class HomepageController extends Controller
                 });
             }
 
-            $datas = $datas->where('status', 'publish')->paginate(5);
+            $datas = $datas->where('status', 'publish')->orderBy('created_at','desc')->paginate(5);
 
             $data['items'] = $datas;
             $data['view_list'] = view('fe.pages.kontribusi-masyarakat.pameran.data', $data)->render();

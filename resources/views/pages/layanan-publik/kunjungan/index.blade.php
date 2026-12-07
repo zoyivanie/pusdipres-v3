@@ -54,10 +54,9 @@
                                     <th style="width: 10%">Nama Institusi</th>
                                     <th style="width: 10%">Nama Pemohon</th>
                                     <th style="width: 10%">Tanggal Kunjungan</th>
-                                    <th style="width: 10%">Waktu Kunjungan</th>
-                                    <th style="width: 10%">Jumlah Pengunjung</th>
+                                    <th style="width: 10%">Waktu/Jumlah Pengunjung</th>
                                     <th style="width: 20%">Tujuan Kunjungan</th>
-                                    {{-- <th style="width: 20%">Kegiatan Kunjungan</th> --}}
+                                    <th style="width: 20%">Kegiatan Kunjungan</th>
                                     <th style="width: 10%">Status</th>
 
                                     <th style="width: 15%">Aksi</th>
@@ -253,16 +252,40 @@
                         }
                     },
                     columns: [
-                        { data: 'DT_RowIndex' },
-                        { data: 'nama_institusi' },
-                        { data: 'user_id' },
-                        { data: 'tanggal_kunjungan' },
-                        { data: 'waktu_kunjungan' },
-                        { data: 'jumlah_pengunjung' },
-                        { data: 'tempat_id' },
-                        { data: 'status' },
-                        { data: 'aksi' }
-                    ]
+    { data: 'DT_RowIndex', orderable: false, searchable: false },
+    { data: 'nama_institusi', name: 'nama_institusi' },
+    { data: 'user_id', name: 'user_id' },
+    { data: 'tanggal_kunjungan', name: 'tanggal_kunjungan' },
+    { 
+        // Gabung Waktu & Jumlah Pengunjung
+        data: null,
+        name: 'waktu_kunjungan',
+        render: function(data, type, row) {
+            let waktu = row.waktu_kunjungan ?? '-';
+            let jumlah = row.jumlah_pengunjung ?? '0';
+            return `${waktu} / ${jumlah} Orang`;
+        }
+    },
+    { data: 'tempat_id', name: 'tempat_id' }, // Tujuan Kunjungan
+    { 
+        // Kegiatan Kunjungan (Jika 'Lainnya', tampilkan 'kegiatan (tujuan_lainnya)')
+        data: 'kegiatan',
+        name: 'kegiatan',
+        render: function(data, type, row) {
+            if (!data) return '-';
+            
+            // Cek jika nilainya "lainnya" (case-insensitive)
+            if (data.toLowerCase() === 'lainnya') {
+                let detailLainnya = row.tujuan_lainnya ? ` (${row.tujuan_lainnya})` : '';
+                return `Lainnya${detailLainnya}`;
+            }
+            
+            return data;
+        }
+    },
+    { data: 'status', name: 'status' },
+    { data: 'aksi', name: 'aksi', orderable: false, searchable: false }
+]
                 });
             }
         }
