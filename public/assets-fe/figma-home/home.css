@@ -31,7 +31,9 @@
 @media(max-width:767px){
   /* Put search/login inside the header rather than over the hours banner. */
   .ph-page:has(.ph-hero) .ph-header{height:112px;align-content:center;row-gap:6px}
-  .ph-page:has(.ph-hero) .ph-brand{height:46px}
+  .ph-page:has(.ph-hero) .ph-brand{height:46px;width:auto;flex:1;min-width:0}
+  .ph-page:has(.ph-hero) .ph-brand span{width:auto;min-width:0}
+  .ph-page:has(.ph-hero) .ph-menu-toggle{flex-shrink:0;font-size:13px;padding:4px}
   .ph-page:has(.ph-hero) .ph-actions{position:static;flex-basis:100%;justify-content:flex-end;padding:0;background:none;border-radius:0;min-height:32px}
   .ph-page:has(.ph-hero) .ph-actions .ph-language{display:inline}
   .ph-page:has(.ph-hero) .ph-search-button{min-width:32px;min-height:32px;display:grid;place-items:center}
