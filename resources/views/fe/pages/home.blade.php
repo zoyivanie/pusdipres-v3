@@ -1,15 +1,19 @@
 @extends('fe.home-figma')
+@section('custom-css')
+<link rel="stylesheet" href="{{ asset('assets-fe/figma-home/visit-banner.css') }}">
+@endsection
 @section('content')
 @php
     $home_agenda = collect($publikasi_terbaru)->filter(fn ($publication) => ($publication['badge'] ?? '') === 'Event')->take(6);
 @endphp
 
 <section class="ph-hero" aria-label="Informasi Pusdipres" aria-roledescription="carousel" tabindex="0">
-<div class="ph-slide" role="group" aria-roledescription="slide" aria-label="1 dari 2: Jam operasional"><img class="ph-hero-base" src="{{ asset('assets-fe/figma-home/imgIndonesianNationalArchivesInJakarta1.png') }}" alt=""><img class="ph-hero-banner" src="{{ asset('assets-fe/figma-home/imgBg12.png') }}" alt="Jam operasional Pusdipres. Senin–Kamis pukul 09.00–12.00 dan 13.00–15.00 WIB. Jumat pukul 09.00–11.00 dan 13.30–15.00 WIB."></div>
-<div class="ph-slide" role="group" aria-roledescription="slide" aria-label="2 dari 2: Presiden Republik Indonesia" hidden><img class="ph-slide-image" src="{{ asset('assets-fe/figma-home/imgBg21.png') }}" alt="Pusat Studi Arsip Statis Kepresidenan — Pameran Tetap Arsip Presiden Sukarno dan para Presiden Republik Indonesia."></div>
+<div class="ph-slide" role="group" aria-roledescription="slide" aria-label="1 dari 3: Jam operasional"><img class="ph-hero-base" src="{{ asset('assets-fe/figma-home/imgIndonesianNationalArchivesInJakarta1.png') }}" alt=""><img class="ph-hero-banner" src="{{ asset('assets-fe/figma-home/imgBg12.png') }}" alt="Jam operasional Pusdipres. Senin–Kamis pukul 09.00–12.00 dan 13.00–15.00 WIB. Jumat pukul 09.00–11.00 dan 13.30–15.00 WIB."></div>
+<div class="ph-slide" role="group" aria-roledescription="slide" aria-label="2 dari 3: Presiden Republik Indonesia" hidden><img class="ph-slide-image" src="{{ asset('assets-fe/figma-home/imgBg21.png') }}" alt="Pusat Studi Arsip Statis Kepresidenan — Pameran Tetap Arsip Presiden Sukarno dan para Presiden Republik Indonesia."></div>
+<div class="ph-slide ph-visit-slide" role="group" aria-roledescription="slide" aria-label="3 dari 3: Informasi kunjungan" hidden><a class="ph-visit-banner" href="{{ route('layanan.publik.kunjungan') }}" aria-label="Informasi tata tertib dan permohonan kunjungan ke Pusat Studi Arsip Statis Kepresidenan. Buka halaman kunjungan."></a></div>
 <div class="ph-carousel-controls" hidden>
 <button type="button" data-slide-prev aria-label="Slide sebelumnya">‹</button>
-<div class="ph-carousel-dots" role="group" aria-label="Pilih slide"><button type="button" data-slide-to="0" aria-label="Slide 1: Jam operasional" aria-pressed="true"></button><button type="button" data-slide-to="1" aria-label="Slide 2: Presiden Republik Indonesia" aria-pressed="false"></button></div>
+<div class="ph-carousel-dots" role="group" aria-label="Pilih slide"><button type="button" data-slide-to="0" aria-label="Slide 1: Jam operasional" aria-pressed="true"></button><button type="button" data-slide-to="1" aria-label="Slide 2: Presiden Republik Indonesia" aria-pressed="false"></button><button type="button" data-slide-to="2" aria-label="Slide 3: Informasi kunjungan" aria-pressed="false"></button></div>
 <button type="button" data-slide-next aria-label="Slide berikutnya">›</button>
 <button type="button" class="ph-carousel-pause" data-slide-pause aria-label="Jeda pergantian slide">Jeda</button>
 </div>
