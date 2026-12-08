@@ -48,3 +48,19 @@
   .ph-page:has(.ph-hero) .ph-publication{grid-template-columns:1fr}
   .ph-page:has(.ph-hero) .ph-publication .ph-card-media{height:180px}
 }
+
+/* Carousel uses the original local banner assets, with no generated artwork. */
+.ph-slide{position:absolute;inset:0;overflow:hidden;background:#000}
+.ph-slide-image{width:100%;height:100%;object-fit:contain}
+.ph-carousel-controls{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:2;padding:4px 8px;border-radius:24px;background:#001438b8;color:white}
+.ph-carousel-controls>button{background:transparent;color:white;min-width:36px;height:36px;border-radius:50%;font-size:26px;line-height:1}
+.ph-carousel-dots{display:flex;gap:10px;align-items:center}
+.ph-carousel-dots button{padding:0;width:12px;height:12px;border-radius:50%;background:#ffffff66;border:1px solid white}
+.ph-carousel-dots button[aria-pressed=true]{background:#fff}
+.ph-carousel-controls>.ph-carousel-pause{font-size:11px;border-radius:12px;padding:0 8px}
+@media(max-width:767px){
+ .ph-page:has(.ph-hero) .ph-slide{top:112px}
+ .ph-page:has(.ph-hero) .ph-slide .ph-hero-base,.ph-page:has(.ph-hero) .ph-slide .ph-hero-banner{top:0}
+ .ph-carousel-controls{bottom:6px;gap:8px;padding:0 6px}
+ .ph-carousel-controls>button{height:28px;min-width:28px}
+}
