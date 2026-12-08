@@ -1,301 +1,35 @@
-@extends('fe.home2')
-@section('custom-css')
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ asset('assets-fe') }}/css/custom.css">
-    <style>
-
-    </style>
-@endsection
+@extends('fe.home-figma')
+@section('title', 'Presiden Republik Indonesia — Pusdipres')
+@section('page-class', 'pf-president-page')
 @section('content')
-    <section id="main-section" class="main-section">
-        <div class="w-full mx-auto">
-            <!-- 1. SELECT BOX / DROPDOWN -->
-            {{-- <div class="relative w-full lg:w-1/4 mb-12 font-sans">
-                <label for="pilih-presiden" class="block font-semibold text-gray-700 mb-2">Pilih Presiden</label>
-                @php
-                    // 1. Cari objek presiden yang slug-nya sama dengan $activeSlug
-                    // $activePresiden akan berisi objek model yang sesuai.
-                    $activePresiden = $listPresiden->firstWhere('slug', $activeSlug);
+@php
+    $figmaPresidents = require resource_path('views/fe/parts/figma-presidents.php');
+@endphp
 
-                    // 2. Tentukan nama yang akan ditampilkan di header
-                    // Jika ditemukan, gunakan nama presiden tersebut. Jika tidak (atau kosong), gunakan teks default.
-                    $defaultName = $activePresiden ? $activePresiden->nama_presiden : 'Pilih Presiden...';
-                @endphp
-                <div class="relative w-100">
-                    <form id="presiden-form" method="POST" action="{{ route('fe.presidenpedia.select') }}">
-                        @csrf
-                        @honeypot
-                        <input type="hidden" name="slug" id="presiden-slug-input" value="{{ $activeSlug }}">
-                        <div id="dropdown-header"
-                            class="flex items-center justify-between px-4 py-3 bg-white border-1 border-black shadow-lg rounded-full cursor-pointer hover:bg-[#d9eff8] transition duration-150"
-                            onclick="toggleDropdown()">
-
-                            <span id="selected-text" class="text-sm uppercase text-gray-800">
-                                {{ $defaultName }}
-                            </span>
-
-                            <svg id="dropdown-icon"
-                                class="w-5 h-5 text-gray-600 transition-transform duration-300 transform rotate-0"
-                                fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
-                                </path>
-                            </svg>
-                        </div>
-
-                        <div id="dropdown-content" class="absolute hidden w-full mt-0 bg-white shadow-xl z-10 rounded-b-xl">
-                            <div class="py-2">
-                                @foreach ($listPresiden as $item)
-                                    <a href="#"
-                                        class="dropdown-item block px-4 py-3 text-sm uppercase text-gray-700 hover:bg-gray-100 cursor-pointer"
-                                        data-value="{{ $item->nama_presiden }}" data-slug="{{ $item->slug }}"
-                                        onclick="selectItem(this)">
-                                        {{ $item->nama_presiden }}
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div> --}}
-            @php
-                $activePresiden = $listPresiden->firstWhere('slug', $activeSlug);
-            @endphp
-            <div class="w-full text-center mb-12">
-                <h1
-                    class="text-3xl md:text-4xl font-bold uppercase tracking-widest text-gray-800 border-b-4 border-[#008BD2] inline-block pb-2">
-                    {{ $activePresiden ? $activePresiden->nama_presiden : 'Data Presiden' }}
-                </h1>
-            </div>
-        </div>
-
-
-        <div id="main-tabs-container" class="w-full max-w-7xl mx-auto px-4 mb-8">
-    <!-- CONTAINER GRID 4 KOLOM (Rata Tengah) -->
-    <div id="main-tabs-header" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 justify-center mx-auto mb-8">
-        @foreach ($data->submenu as $key => $item)
-            <div data-tab-id="{{ $item->slug }}" 
-                 class="main-tab-btn {{ $key == 0 ? 'active' : '' }} flex items-center justify-center text-center px-3 py-2.5 min-h-[68px] text-xs sm:text-sm font-medium border border-[#008BD2] rounded-xl cursor-pointer transition-all duration-200 hover:bg-[#d9eff8]"
-                 role="tab" 
-                 tabindex="{{ $key == 0 ? '0' : '-1' }}"
-                 onclick="changeTab(this)">
-                {{ $item->nama_menu }}
-            </div>
-        @endforeach
-    </div>
-
-
-            <!-- CONTENT AREA (Level 1) -->
-            <div id="main-tabs-content" class="w-full mt-8">
-
-                @foreach ($data->submenu as $key => $item)
-                    {{-- Menggunakan data-tab-content-id yang sesuai dengan data-tab-id di header --}}
-                    <div data-tab-content-id="{{ $item->slug }}"
-                        class="tab-content p-4 rounded-lg {{ $key == 0 ? '' : 'hidden' }}">
-
-                        @if (count($item->submenu) != 0)
-                            {{-- NAVIGASI TAB BERSARANG (NESTED TABS - LEVEL 2 HEADER) --}}
-                            <div class="flex space-x-3 border-b border-gray-300 mb-8"
-                                id="nested-tab-header-{{ $item->slug }}">
-                                @foreach ($item->submenu as $k => $v)
-                                    <div data-sub-tab-id="{{ $v->slug }}"
-                                        class="sub-tab-btn {{ $k == 0 ? 'active' : '' }}" onclick="changeNestedTab(this)">
-                                        {{ $v->nama_menu }}
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            {{-- KONTEN TAB BERSARANG (NESTED TABS - LEVEL 2 CONTENT) --}}
-                            <div class="nested-tab-content-wrapper">
-                                @foreach ($item->submenu as $k => $v)
-                                    {{-- Kontainer Konten Level 2: Menggantikan <div class="tab-pane fade ..."> --}}
-                                    <div data-sub-tab-content-id="{{ $v->slug }}"
-                                        class="sub-tab-content {{ $k == 0 ? '' : 'hidden' }}">
-
-                                        {{-- LOGIKA KONTEN LEVEL 2 --}}
-                                        @if ($v->dokumen != null)
-                                            <iframe src="{{ url('page-flipbook') . '?file_path=' . $v->dokumen }}"
-                                                height="850px" title="description" class="w-full h-[850px]"></iframe>
-                                        @endif
-
-                                        @if (count($v->timeline))
-                                            <iframe
-                                                src="{{ url('page-timeline') . '?menu_id=' . $v->id . '&jenis=submenu_sub' }}"
-                                                title="description" class="w-full h-[500px] rounded-xl bg-white"></iframe>
-                                        @endif
-
-                                        {!! $v->konten !!}
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        {{-- KONTEN UTAMA LEVEL 1 (Jika tidak ada submenu) --}}
-                        @if (count($item->submenu) == 0 || $item->dokumen != null || count($item->timeline) || $item->konten)
-                            @if ($item->dokumen != null)
-                                <iframe src="{{ url('page-flipbook') . '?file_path=' . $item->dokumen }}" height="850px"
-                                    title="description" class="w-full h-[850px]"></iframe>
-                            @endif
-
-                            @if (count($item->timeline))
-                                <iframe src="{{ url('page-timeline') . '?menu_id=' . $item->id . '&jenis=submenu' }}"
-                                    height="850px" title="description" class="w-full h-[850px] rounded-xl"></iframe>
-                            @endif
-
-                            {!! $item->konten !!}
-                        @endif
-
-
-                        {{-- TAGS --}}
-                        @if (count($item->tags) != 0)
-                            <div class="mt-5 flex flex-wrap gap-2">
-                                @foreach ($item->tags as $tag)
-                                    <a href="{{ route('search') }}?tag={{ $tag->tag }}"
-                                        class="px-3 py-1 bg-blue-500 text-white text-sm font-semibold rounded hover:bg-blue-600 transition">
-                                        #{{ $tag->tag }}
-                                    </a>
-                                @endforeach
-                            </div>
-                        @endif
-
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
+@php
+    $portrait = $figmaPresidents[$activeSlug] ?? null;
+    $activeName = $listPresiden->firstWhere('slug', $activeSlug)?->nama_presiden ?? $data->nama_presiden;
+    $presidentIndex = $listPresiden->search(fn ($president) => $president->slug === $activeSlug);
+    $nextPresident = $listPresiden->get(($presidentIndex + 1) % max(1, $listPresiden->count()));
+@endphp
+<section class="pf-presidents"><div class="pf-president-heading"><div><h1>Presiden Republik Indonesia</h1><p>Kenali tokoh yang memimpin Indonesia sebagai kepala negara.</p></div>@if ($nextPresident)<a class="ph-button" href="{{ route('fe.presidenpedia.index', ['slug' => $nextPresident->slug]) }}">Presiden Selanjutnya <img src="{{ asset('assets-fe/figma-home/presidents/2-2460-imgVector.svg') }}" alt=""></a>@endif</div>
+<div class="pf-president-grid">@foreach ($listPresiden as $president)@php
+    $card = $figmaPresidents[$president->slug] ?? null;
+@endphp
+<a class="pf-president-card {{ $president->slug === $activeSlug ? 'is-selected' : '' }}" href="{{ route('fe.presidenpedia.index', ['slug' => $president->slug]) }}" @if($president->slug === $activeSlug) aria-current="page" @endif><div class="pf-portrait">@if ($card)<img src="{{ asset('assets-fe/figma-home/presidents/' . $card['image']) }}" alt="{{ $president->nama_presiden }}">@else<span>{{ $president->nama_presiden }}</span>@endif @if ($president->slug === $activeSlug)<span class="pf-selected">Dipilih</span>@endif</div><h2>{{ $president->nama_presiden }}</h2>@if ($card)<p>Presiden ke-{{ $card['order'] }} · {{ $card['period'] }}</p>@endif</a>@endforeach</div><p class="pf-grid-caption">Menampilkan {{ $listPresiden->count() }} presiden</p></section>
+<div class="pf-encyclopedia">
+<aside class="pf-toc"><h2><img src="{{ asset('assets-fe/figma-home/presidents/2-2552-imgSvg1.svg') }}" alt="">DAFTAR ISI</h2><nav aria-label="Daftar isi presiden">@foreach ($data->submenu as $item)<a class="pf-toc-link" href="#pres-section-{{ $item->id }}" data-section="pres-section-{{ $item->id }}">{{ $loop->iteration }}. {{ $item->nama_menu }}</a>@if ($item->submenu->count())<div class="pf-toc-children">@foreach ($item->submenu as $sub)<a class="pf-toc-link" href="#pres-sub-{{ $sub->id }}" data-section="pres-sub-{{ $sub->id }}">{{ $sub->nama_menu }}</a>@endforeach</div>@endif @endforeach</nav><a class="pf-source" href="{{ route('arsip.khazanah') }}"><img src="{{ asset('assets-fe/figma-home/presidents/2-2552-imgSvg2.svg') }}" alt=""><strong>Sumber Khazanah</strong><span>Kumpulan arsip dan referensi terkait Presiden Republik Indonesia</span></a></aside>
+<article class="pf-narrative"><header class="pf-president-intro">@if ($portrait)<figure><img src="{{ asset('assets-fe/figma-home/presidents/' . $portrait['image']) }}" alt="{{ $activeName }}"><figcaption>{{ $activeName }} · {{ $portrait['period'] }}</figcaption></figure>@endif<div><p class="pf-eyebrow">PRESIDEN REPUBLIK INDONESIA</p><h2>{{ $activeName }}</h2><p>Jelajahi narasi dan arsip melalui daftar isi di samping.</p></div></header>
+@forelse ($data->submenu as $item)
+<section id="pres-section-{{ $item->id }}" class="pf-story" data-story data-title="{{ $item->nama_menu }}"><h2><span>{{ $loop->iteration }}</span>{{ $item->nama_menu }}</h2><div class="pf-story-body">{!! $item->konten !!}</div>
+@if ($item->dokumen)<a class="pf-document" data-collection="Dokumen" href="{{ url('page-flipbook') . '?file_path=' . urlencode($item->dokumen) }}" target="_blank" rel="noopener">Buka dokumen {{ $item->nama_menu }} →</a><details class="pf-inline-document"><summary>Baca dokumen di halaman ini</summary><iframe loading="lazy" src="{{ url('page-flipbook') . '?file_path=' . urlencode($item->dokumen) }}" title="Dokumen {{ $item->nama_menu }}"></iframe></details>@endif
+@if ($item->timeline->count())<a class="pf-document" data-collection="Linimasa" href="{{ url('page-timeline') . '?menu_id=' . $item->id . '&jenis=submenu' }}" target="_blank" rel="noopener">Buka linimasa {{ $item->nama_menu }} →</a><iframe class="pf-timeline" loading="lazy" src="{{ url('page-timeline') . '?menu_id=' . $item->id . '&jenis=submenu' }}" title="Linimasa {{ $item->nama_menu }}"></iframe>@endif
+@if ($item->tags->count())<div class="pf-tags">@foreach ($item->tags as $tag)<a href="{{ route('search', ['tag' => $tag->tag]) }}">#{{ $tag->tag }}</a>@endforeach</div>@endif
+</section>
+@foreach ($item->submenu as $sub)<section id="pres-sub-{{ $sub->id }}" class="pf-story pf-substory" data-story data-title="{{ $sub->nama_menu }}"><h3>{{ $sub->nama_menu }}</h3><div class="pf-story-body">{!! $sub->konten !!}</div>
+@if ($sub->dokumen)<a class="pf-document" data-collection="Dokumen" href="{{ url('page-flipbook') . '?file_path=' . urlencode($sub->dokumen) }}" target="_blank" rel="noopener">Buka dokumen {{ $sub->nama_menu }} →</a><details class="pf-inline-document"><summary>Baca dokumen di halaman ini</summary><iframe loading="lazy" src="{{ url('page-flipbook') . '?file_path=' . urlencode($sub->dokumen) }}" title="Dokumen {{ $sub->nama_menu }}"></iframe></details>@endif
+@if ($sub->timeline->count())<a class="pf-document" data-collection="Linimasa" href="{{ url('page-timeline') . '?menu_id=' . $sub->id . '&jenis=submenu_sub' }}" target="_blank" rel="noopener">Buka linimasa {{ $sub->nama_menu }} →</a><iframe class="pf-timeline" loading="lazy" src="{{ url('page-timeline') . '?menu_id=' . $sub->id . '&jenis=submenu_sub' }}" title="Linimasa {{ $sub->nama_menu }}"></iframe>@endif</section>@endforeach
+@empty<p class="ph-empty">Narasi presiden belum tersedia.</p>@endforelse</article>
+<aside class="pf-collections"><h2><img src="{{ asset('assets-fe/figma-home/presidents/2-2552-imgSvg.svg') }}" alt="">KOLEKSI ARSIP</h2><p id="pf-collection-title" aria-live="polite"></p><div id="pf-collection-items"><p>Pilih bagian pada daftar isi untuk melihat koleksinya.</p></div><div class="pf-study-cta"><h3>Perlu Dokumen Primer untuk Studi?</h3><p>Ajukan permohonan riset akademik dan penelusuran arsip fisik ke ruang baca Pusdipres ANRI.</p><a class="ph-button" href="{{ route('layanan.publik.permintaan-studi') }}">Ajukan Permintaan Studi →</a></div></aside></div>
+<dialog id="pf-image-dialog" aria-labelledby="pf-image-caption"><button class="ph-close" data-close aria-label="Tutup">×</button><img id="pf-full-image" alt=""><p id="pf-image-caption"></p></dialog>
 @endsection
-@push('custome-scripts')
-    <script src="{{ asset('assets') }}/app-assets/vendors/js/vendors.min.js"></script>
-    <script>
-        // 1. FUNGSI UNTUK MENGGANTI TEKS HEADER SESUAI PILIHAN
-        function selectItem(element) {
-            const selectedText = document.getElementById('selected-text');
-            const presidenForm = document.getElementById('presiden-form');
-            const slugInput = document.getElementById('presiden-slug-input');
-
-            const newValue = element.getAttribute('data-value');
-            const newSlug = element.getAttribute('data-slug');
-
-            // Ganti teks di header
-            selectedText.textContent = newValue;
-            slugInput.value = newSlug;
-
-            // Tutup dropdown setelah memilih
-            toggleDropdown();
-
-            // KIRIM FORM (melakukan request ke controller)
-            presidenForm.submit();
-        }
-
-        // 2. FUNGSI UNTUK MEMBUKA/MENUTUP DROP DOWN (Sama seperti sebelumnya, disesuaikan dengan header baru)
-        function toggleDropdown() {
-            const header = document.getElementById('dropdown-header');
-            const content = document.getElementById('dropdown-content');
-            const icon = document.getElementById('dropdown-icon');
-
-            // Toggle (sembunyikan/tampilkan) konten
-            content.classList.toggle('hidden');
-
-            // Mengubah tampilan header saat terbuka/tertutup
-            if (content.classList.contains('hidden')) {
-                // Dropdown tertutup
-                header.classList.add('rounded-full', 'shadow-lg', 'bg-white');
-                header.classList.remove('rounded-t-xl', 'shadow-none', 'border-b',
-                    'border-gray-200', 'bg-[#d9eff8]'); // Hapus kelas saat terbuka
-                icon.classList.remove('rotate-180'); // Panah ke bawah
-            } else {
-                // Dropdown terbuka
-                // Ubah header agar menyatu dengan konten (rounded bawah hilang, bayangan lebih fokus ke atas)
-                header.classList.add('rounded-t-xl', 'shadow-none', 'bg-[#d9eff8]');
-                header.classList.remove('rounded-full', 'shadow-lg', 'bg-white');
-                icon.classList.add('rotate-180'); // Panah ke atas
-            }
-        }
-    </script>
-    <script>
-        // =========================================================
-        // 1. FUNGSI UNTUK MENGONTROL TAB UTAMA (LEVEL 1)
-        // =========================================================
-        function changeTab(clickedElement) {
-            // Dapatkan ID tab yang diklik (misal: 'biografi', 'struktur', dst.)
-            const tabId = clickedElement.getAttribute('data-tab-id');
-            const contentSelector = `[data-tab-content-id="${tabId}"]`;
-
-            // 1. NON-AKTIFKAN SEMUA HEADER TAB UTAMA
-            const allTabs = document.querySelectorAll('.main-tab-btn');
-            allTabs.forEach(tab => {
-                tab.classList.remove('active');
-                // Mengatur tabindex agar hanya tab aktif yang bisa diakses keyboard (aksesibilitas)
-                tab.setAttribute('tabindex', '-1');
-            });
-
-            // 2. AKTIFKAN HEADER TAB YANG DIKLIK
-            clickedElement.classList.add('active');
-            clickedElement.setAttribute('tabindex', '0');
-
-            // 3. SEMBUNYIKAN SEMUA KONTEN TAB UTAMA
-            const allContents = document.querySelectorAll('.tab-content');
-            allContents.forEach(content => {
-                content.classList.add('hidden');
-            });
-
-            // 4. TAMPILKAN KONTEN YANG SESUAI
-            const activeContent = document.querySelector(contentSelector);
-            if (activeContent) {
-                activeContent.classList.remove('hidden');
-            }
-        }
-
-        // =========================================================
-        // 2. FUNGSI UNTUK MENGONTROL TAB BERSARANG (NESTED TABS - LEVEL 2)
-        // =========================================================
-        function changeNestedTab(clickedElement) {
-            // Dapatkan ID tab bersarang yang diklik (misal: slug sub-menu)
-            const nestedTabId = clickedElement.getAttribute('data-sub-tab-id');
-            const contentSelector = `[data-sub-tab-content-id="${nestedTabId}"]`;
-
-            // 1. Dapatkan kontainer header nested tab (parent dari tab yang diklik)
-            // Ini penting agar kita hanya memproses tab di dalam grup yang sama
-            const nestedHeaderContainer = clickedElement.closest('.flex');
-
-            // 2. NON-AKTIFKAN SEMUA HEADER TAB BERSARANG di dalam kontainer yang sama
-            const allNestedTabs = nestedHeaderContainer.querySelectorAll('.sub-tab-btn');
-            allNestedTabs.forEach(tab => {
-                tab.classList.remove('active');
-            });
-
-            // 3. AKTIFKAN HEADER TAB BERSARANG YANG DIKLIK
-            clickedElement.classList.add('active');
-
-            // 4. Dapatkan kontainer konten bersarang (sibling/tetangga dari header kontainer)
-            // Pergi ke parent (.tab-content Level 1) lalu cari .nested-tab-content-wrapper
-            const mainContentContainer = clickedElement.closest('.tab-content');
-            const nestedContentWrapper = mainContentContainer.querySelector('.nested-tab-content-wrapper');
-
-            // 5. SEMBUNYIKAN SEMUA KONTEN TAB BERSARANG
-            const allNestedContents = nestedContentWrapper.querySelectorAll('.sub-tab-content');
-            allNestedContents.forEach(content => {
-                content.classList.add('hidden');
-            });
-
-            // 6. TAMPILKAN KONTEN BERSARANG YANG SESUAI
-            const activeNestedContent = nestedContentWrapper.querySelector(contentSelector);
-            if (activeNestedContent) {
-                activeNestedContent.classList.remove('hidden');
-            }
-        }
-
-        // =========================================================
-        // 3. INISIALISASI (Agar tab utama aktif saat load)
-        // =========================================================
-        document.addEventListener('DOMContentLoaded', function() {
-            // Panggil changeTab untuk tab pertama (indeks 0) jika ada
-            const initialActiveTab = document.querySelector('.main-tab-btn.active');
-            if (initialActiveTab) {
-                // changeTab(initialActiveTab);
-                // NOTE: Karena Anda sudah mengatur kelas 'active' dan 'hidden' di Blade
-                // berdasarkan $key == 0, pemanggilan fungsi di sini mungkin tidak diperlukan
-                // kecuali ada logika yang harus dijalankan saat tab dimuat.
-            }
-        });
-    </script>
-@endpush
