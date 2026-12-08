@@ -60,3 +60,54 @@
     } finally { button.disabled = false; }
   });
 })();
+
+(() => {
+  const carousel = document.querySelector('.ph-hero[aria-roledescription="carousel"]');
+  if (!carousel) return;
+  const slides = [...carousel.querySelectorAll('.ph-slide')];
+  const dots = [...carousel.querySelectorAll('[data-slide-to]')];
+  const pause = carousel.querySelector('[data-slide-pause]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0, paused = reducedMotion.matches, hovering = false, focused = false, timer;
+  function schedule() {
+    clearInterval(timer);
+    if (!paused && !hovering && !focused && !document.hidden)
+      timer = setInterval(() => show(index + 1), 6000);
+  }
+  function show(next) {
+    index = (next + slides.length) % slides.length;
+    slides.forEach((slide, i) => { slide.hidden = i !== index; });
+    dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
+    schedule();
+  }
+  function updatePause() {
+    pause.textContent = paused ? 'Putar' : 'Jeda';
+    pause.setAttribute('aria-label', paused ? 'Putar pergantian slide' : 'Jeda pergantian slide');
+    schedule();
+  }
+  carousel.querySelector('.ph-carousel-controls').hidden = false;
+  carousel.querySelector('[data-slide-prev]').addEventListener('click', () => show(index - 1));
+  carousel.querySelector('[data-slide-next]').addEventListener('click', () => show(index + 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+  pause.addEventListener('click', () => { paused = !paused; updatePause(); });
+  carousel.addEventListener('mouseenter', () => { hovering = true; schedule(); });
+  carousel.addEventListener('mouseleave', () => { hovering = false; schedule(); });
+  carousel.addEventListener('focusin', () => { focused = true; schedule(); });
+  carousel.addEventListener('focusout', event => { focused = carousel.contains(event.relatedTarget); schedule(); });
+  carousel.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault(); show(index + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  let touchX;
+  carousel.addEventListener('touchstart', event => { touchX = event.touches[0].clientX; }, { passive: true });
+  carousel.addEventListener('touchend', event => {
+    if (touchX === undefined) return;
+    const delta = event.changedTouches[0].clientX - touchX;
+    if (Math.abs(delta) > 50) show(index + (delta < 0 ? 1 : -1));
+    touchX = undefined;
+  }, { passive: true });
+  document.addEventListener('visibilitychange', schedule);
+  reducedMotion.addEventListener('change', event => { if (event.matches) { paused = true; updatePause(); } });
+  updatePause();
+})();
