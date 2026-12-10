@@ -64,3 +64,8 @@
  .ph-carousel-controls{bottom:6px;gap:8px;padding:0 6px}
  .ph-carousel-controls>button{height:28px;min-width:28px}
 }
+
+/* Homepage publication summaries remain compact with real CMS content. */
+.ph-page:has(.ph-hero) .ph-publication .ph-card-body p{-webkit-line-clamp:3}
+.ph-page:has(.ph-hero) .ph-publication .ph-badge{min-width:75px;text-align:center}
+.ph-page:has(.ph-hero) .ph-agenda .ph-badge{max-width:calc(100% - 16px);overflow-wrap:anywhere}
