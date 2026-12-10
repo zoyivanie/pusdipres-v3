@@ -209,23 +209,28 @@
                 confirmButtonText: 'Ya, Tolak!',
                 cancelButtonText: 'Batal',
                 inputValidator: (value) => {
-                    if (!value) {
+                    if (!value || !value.trim()) {
                         return 'Alasan penolakan wajib diisi!'
                     }
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    updateStatusAjax(id, 'rejected', result.value);
+                    updateStatusAjax(id, 'rejected', result.value.trim());
                 }
             })
         }
 
-        // --- FUNGSI AJAX HELPER ---
+        // Keep failures distinguishable: permissions, expired session, validation and save errors.
+        let studiStatusPending = false;
         function updateStatusAjax(id, status, catatan = '') {
+            if (studiStatusPending) return;
+            studiStatusPending = true;
             pageBlocking();
             $.ajax({
                 type: 'POST',
                 url: '{{ route('layanan-publik.permintaan-studi.update-status') }}',
+                dataType: 'json',
+                headers: { Accept: 'application/json' },
                 data: {
                     "_token": "{{ csrf_token() }}",
                     id: id,
@@ -233,17 +238,38 @@
                     catatan: catatan
                 },
                 success: function(res) {
-                    $.unblockUI();
-                    if (res.status === 'success') {
+                    if (res && res.status === 'success') {
                         Swal.fire('Berhasil!', res.message, 'success');
-                        tableBlock.DataTable().ajax.reload();
+                        tableBlock.DataTable().ajax.reload(null, false);
                     } else {
-                        Swal.fire('Gagal!', res.message, 'error');
+                        Swal.fire('Gagal!', res && res.message ? res.message : 'Status belum tersimpan. Muat ulang halaman lalu coba lagi.', 'error');
                     }
                 },
-                error: function(err) {
+                error: function(xhr) {
+                    let message;
+                    if (xhr.status === 401) {
+                        message = 'Sesi login berakhir. Silakan masuk kembali.';
+                    } else if (xhr.status === 403) {
+                        message = 'Akun Anda belum memiliki izin menyetujui/menolak Permintaan Studi. Minta pengelola akses memeriksa izin layanan-publik.permintaan-studi.update-status.';
+                    } else if (xhr.status === 419) {
+                        message = 'Sesi halaman kedaluwarsa. Muat ulang halaman dan coba lagi.';
+                    } else if (xhr.status === 422) {
+                        const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                        message = errors ? Object.values(errors).flat().join(' ') : 'Data belum valid. Periksa alasan penolakan.';
+                    } else if (xhr.status === 404) {
+                        message = 'Permintaan atau alamat layanan tidak ditemukan. Muat ulang halaman.';
+                    } else if (xhr.responseJSON && xhr.responseJSON.code === 'STUDI_STATUS_SAVE_FAILED') {
+                        message = xhr.responseJSON.message;
+                    } else if (xhr.status === 0) {
+                        message = 'Koneksi ke server gagal. Periksa koneksi lalu coba lagi.';
+                    } else {
+                        message = 'Status belum tersimpan (HTTP ' + xhr.status + '). Muat ulang halaman; jika tetap gagal, periksa log server.';
+                    }
+                    Swal.fire('Gagal memperbarui status', message, 'error');
+                },
+                complete: function() {
+                    studiStatusPending = false;
                     $.unblockUI();
-                    Swal.fire('Error!', 'Terjadi kesalahan sistem.', 'error');
                 }
             });
         }

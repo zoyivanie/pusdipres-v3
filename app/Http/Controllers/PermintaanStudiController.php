@@ -181,13 +181,17 @@ class PermintaanStudiController extends Controller
     public function updateStatus(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'id' => 'required',
+            'id' => 'required|integer|min:1',
             'status' => 'required|in:approved,rejected',
-            'catatan' => 'required_if:status,rejected'
+            'catatan' => 'nullable|required_if:status,rejected|string'
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['status' => 'error', 'message' => $validator->errors()->first()]);
+            return response()->json([
+                'status' => 'error',
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
         }
 
         try {
@@ -196,17 +200,31 @@ class PermintaanStudiController extends Controller
 
             if ($request->status == 'rejected') {
                 $data->catatan_penolakan = $request->catatan;
+            } else {
+                $data->catatan_penolakan = null;
             }
 
-            $data->approved_by = auth()->user()->id;
+            $data->approved_by = $request->user()->id;
             $data->save();
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Status permintaan berhasil diperbarui'
             ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Permintaan studi tidak ditemukan. Muat ulang daftar permintaan.',
+            ], 404);
         } catch (\Exception $e) {
-            return response()->json(['status' => 'error', 'message' => 'Terjadi kesalahan sistem']);
+            // Keep database details in the server log, never in the public response.
+            report($e);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Status belum tersimpan. Periksa log server pada waktu percobaan ini (STUDI_STATUS_SAVE_FAILED).',
+                'code' => 'STUDI_STATUS_SAVE_FAILED',
+            ], 500);
         }
     }
 }
