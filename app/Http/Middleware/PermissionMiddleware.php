@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\OperationalAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Spatie\Permission\Exceptions\UnauthorizedException;
@@ -17,12 +18,7 @@ class PermissionMiddleware
      */
     public function handle($request, Closure $next, $permission = null, $guard = null)
     {
-        // dd($request);
         $authGuard = app('auth')->guard($guard);
-
-        if($authGuard->user()->hasRole('Developer')) {
-            return $next($request);
-        }
 
         if ($authGuard->guest()) {
             throw UnauthorizedException::notLoggedIn();
@@ -39,7 +35,7 @@ class PermissionMiddleware
         }
 
         foreach ($permissions as $permission) {
-            if ($authGuard->user()->can($permission)) {
+            if ($permission && OperationalAccess::permits($authGuard->user(), $permission)) {
                 return $next($request);
             }
         }
