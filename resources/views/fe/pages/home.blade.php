@@ -1,6 +1,6 @@
 @extends('fe.home-figma')
 @section('custom-css')
-<link rel="stylesheet" href="{{ asset('assets-fe/figma-home/visit-banner.css') }}">
+<link rel="stylesheet" href="{{ asset('assets-fe/figma-home/visit-banner.css') }}?v=82246d3a">
 @endsection
 @section('content')
 @php
