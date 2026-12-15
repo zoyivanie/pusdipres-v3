@@ -29,20 +29,20 @@ class KunjunganExport implements FromCollection, WithColumnWidths, WithStyles, W
         // Custom header excel file
         $header = [
             [
-                'No', 
+                'No. Keputusan',
                 'Nama Institusi', 
                 'Nama Pemohon', 
                 'Tanggal Kunjungan', 
                 'Waktu / Jumlah Pengunjung', 
                 'Tujuan Kunjungan', 
                 'Kegiatan Kunjungan', 
-                'Status'
+                'Status', 'ID Pengajuan', 'Waktu Keputusan', 'Petugas'
             ]
         ];
 
         // Custom body excel file
         $body = [];
-        $no = 1;
+
         foreach ($data['data'] as $key => $value) {
             
             // 1. Format Waktu & Jumlah Pengunjung
@@ -59,14 +59,17 @@ class KunjunganExport implements FromCollection, WithColumnWidths, WithStyles, W
             }
 
             $body[] = [
-                $no++,
+                $value->nomor_keputusan ?? '-',
                 $value->nama_institusi ?? '-',
                 $value->user ? $value->user->name : 'Diinput oleh Admin',
                 $value->tanggal_kunjungan ?? '-',
                 $waktuJumlah,
                 $value->tempat->nama ?? '-',
                 $kegiatanFormatted,
-                $this->getStatus($value->status)
+                $this->getStatus($value->status),
+                $value->referensi(),
+                $value->waktuKeputusan(),
+                $value->user_verifikasi->name ?? '-'
             ];
         }
 
@@ -90,14 +93,14 @@ class KunjunganExport implements FromCollection, WithColumnWidths, WithStyles, W
     public function columnWidths(): array
     {
         return [
-            'A' => 6,   // No
+            'A' => 20,   // No
             'B' => 30,  // Nama Institusi
             'C' => 25,  // Nama Pemohon
             'D' => 20,  // Tanggal Kunjungan
             'E' => 32,  // Waktu / Jumlah Pengunjung
             'F' => 25,  // Tujuan Kunjungan
             'G' => 35,  // Kegiatan Kunjungan
-            'H' => 22,  // Status
+            'H' => 22, 'I' => 20, 'J' => 32, 'K' => 25,
         ];
     }
 
