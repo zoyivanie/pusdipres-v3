@@ -140,14 +140,14 @@ Route::prefix('layanan-publik')->group(function () {
     Route::prefix('kunjungan')->group(function () {
         Route::get('/', [HomepageController::class, 'indexKunjungan'])->name('layanan.publik.kunjungan');
         Route::post('store', [HomepageController::class, 'storeKunjungan'])->name('layanan.publik.kunjungan.store');
-        Route::get('get-data', [LayananPublikController::class, 'dataKunjungan'])->name('layanan.publik.kunjungan.data');
+        Route::get('get-data', [LayananPublikController::class, 'dataKunjungan'])->middleware('auth')->name('layanan.publik.kunjungan.data');
         Route::get('get-data-calendar', [LayananPublikController::class, 'dataKunjunganCalendar'])->name('layanan.publik.kunjungan.data-calendar');
-        Route::get('detail/{id?}', [LayananPublikController::class, 'detailKunjunganFE'])->name('layanan-publik.kunjungan.detail.fe');
+        Route::get('detail/{id?}', [LayananPublikController::class, 'detailKunjunganFE'])->middleware('auth')->name('layanan-publik.kunjungan.detail.fe');
     });
     Route::prefix('permintaan-studi')->group(function () {
         Route::get('/', [HomepageController::class, 'indexPermintaanStudi'])->name('layanan.publik.permintaan-studi');
         Route::post('store', [HomepageController::class, 'storePermintaanStudi'])->name('layanan.publik.permintaan-studi.store');
-        Route::get('get-data', [LayananPublikController::class, 'dataPermintaanStudi'])->name('layanan.publik.permintaan-studi.data');
+        Route::get('get-data', [LayananPublikController::class, 'dataPermintaanStudi'])->middleware('auth')->name('layanan.publik.permintaan-studi.data');
     });
 });
 

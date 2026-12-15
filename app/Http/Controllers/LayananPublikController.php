@@ -338,7 +338,7 @@ class LayananPublikController extends Controller
     public function detailKunjunganFE($id)
     {
         $id = Crypt::decrypt($id);
-        $data = LayananPublikKunjungan::find($id);
+        $data = LayananPublikKunjungan::where('user_id', auth()->id())->findOrFail($id);
         return view('pages.layanan-publik.kunjungan.detail-fe', compact('data'));
     }
 
