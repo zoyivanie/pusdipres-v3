@@ -1,13 +1,13 @@
 @extends('master')
 @section('content')
-<section id="filters">
-        <div class="row">
-            <div class="col-12">
-                <button class="btn btn-primary" id="btn-pending" onclick="filterStatus('pending')">Menunggu Verifikasi</button>
-                <button class="btn btn-primary" id="btn-approved" onclick="filterStatus('approved')">Disetujui</button>
-                <button class="btn btn-primary" id="btn-rejected" onclick="filterStatus('rejected')">Ditolak</button>
-            </div>
-        </div>
+    <section id="filters" class="d-flex flex-wrap gap-1" aria-label="Status kunjungan">
+        @foreach (['pending' => 'Menunggu Verifikasi', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'] as $key => $label)
+            <button type="button" id="btn-{{ $key }}" onclick="filterStatus('{{ $key }}')"
+                class="btn btn-primary {{ $key === 'pending' ? 'active' : '' }}"
+                aria-pressed="{{ $key === 'pending' ? 'true' : 'false' }}">
+                {{ $label }} (<span id="count-{{ $key }}">…</span>)
+            </button>
+        @endforeach
     </section>
 
     <div class="mt-2"></div>
@@ -36,67 +36,61 @@
                         <h4 class="card-title">{{ menuActive()->name }}</h4>
                         <div class="dt-action-buttons text-end">
                             <div class="dt-buttons d-inline-flex">
-                                <button class="btn btn-success btn-sm me-1" type="button" data-bs-toggle="modal" data-bs-target="#exportModal"
-                                    tabindex="0"><span> Export Excel
-                                    </span></button>
+                                <button type="submit" form="visit-filters" class="btn btn-success btn-sm me-1">Ekspor Excel</button>
                                 <a href="{{ route('layanan-publik.kunjungan.add') }}" class="btn btn-primary btn-sm"
                                     tabindex="0"><span> {!! getSvgBold('icon-add') !!} Tambah
                                     </span></a>
                             </div>
                         </div>
                     </div>
+                    <form id="visit-filters" class="row g-1 p-2" action="{{ route('layanan-publik.kunjungan.export') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="status" value="pending">
+                        <div class="col-12 col-lg-4">
+                            <label for="visit-query">Cari kunjungan</label>
+                            <input class="form-control" id="visit-query" name="kata" type="search" maxlength="150" placeholder="Nama, institusi, ID atau nomor keputusan">
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <label for="visit-from">Kunjungan mulai</label>
+                            <input class="form-control" type="date" id="visit-from" name="tanggal_mulai">
+                        </div>
+                        <div class="col-6 col-lg-2">
+                            <label for="visit-to">Sampai</label>
+                            <input class="form-control" type="date" id="visit-to" name="tanggal_selesai">
+                        </div>
+                        <div class="col-9 col-lg-3">
+                            <label for="visit-sort">Urutkan berdasarkan</label>
+                            <select class="form-select" id="visit-sort" name="urutan">
+                                <option value="default">Jadwal terdekat</option>
+                                <option value="agenda" hidden>Jadwal terdekat</option>
+                                <option value="oldest">Pengajuan terlama</option>
+                            </select>
+                        </div>
+                        <div class="col-3 col-lg-1 align-self-end">
+                            <button type="button" class="btn btn-outline-primary px-1" id="visit-reset">Reset</button>
+                        </div>
+                    </form>
+                    <p id="visit-note" class="px-2 small" aria-live="polite">Jadwal hari ini dan berikutnya didahulukan. Jadwal yang lewat berada di akhir.</p>
                     <div class="card-datatable">
-                        {{-- <div class="table-responsive"> --}}
-                        <table class="datatables-ajax table table-responsive" id="datatable-sub-block" style="width: 100%">
+                        <table class="datatables-ajax table" id="datatable-sub-block" style="width:100%">
                             <thead>
                                 <tr>
-                                    <th style="width: 5%">No</th>
-                                    <th style="width: 10%">Nama Institusi</th>
-                                    <th style="width: 10%">Nama Pemohon</th>
-                                    <th style="width: 10%">Tanggal Kunjungan</th>
-                                    <th style="width: 10%">Waktu/Jumlah Pengunjung</th>
-                                    <th style="width: 20%">Tujuan Kunjungan</th>
-                                    <th style="width: 20%">Kegiatan Kunjungan</th>
-                                    <th style="width: 10%">Status</th>
-
-                                    <th style="width: 15%">Aksi</th>
+                                    <th id="visit-number">ID Pengajuan</th>
+                                    <th>Institusi / Pemohon</th>
+                                    <th>Tanggal Kunjungan</th>
+                                    <th>Sesi / Jumlah</th>
+                                    <th>Tujuan / Kegiatan</th>
+                                    <th>Status / Verifikasi</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                         </table>
-                        {{-- </div> --}}
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form action="{{ route('layanan-publik.kunjungan.export') }}" method="POST">
-                    @csrf
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exportModalLabel">Export Excel</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="tanggal_mulai" class="form-label">Tanggal Mulai</label>
-                            <input type="date" class="form-control" id="tanggal_mulai" name="tanggal_mulai" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="tanggal_selesai" class="form-label">Tanggal Selesai</label>
-                            <input type="date" class="form-control" id="tanggal_selesai" name="tanggal_selesai" required>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                        <button type="submit" class="btn btn-primary">Export</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 @endsection
 
 @section('custom-js')
@@ -104,24 +98,66 @@
         const getAllUrl = '{{ route('layanan-publik.kunjungan.get-data') }}';
         const tableBlock = $('#datatable-sub-block');
         let statusSelected = 'pending';
-        const method = '{{ session('method') }}'
-        const id = '{{ session('id') }}'
-
-        $(document).ready(function() {
-            renderTableBlocks();
-            addFormValidation();
-
-            editFormValidation();
-        });
+        const visitFilters = document.getElementById('visit-filters');
+        const fields = visitFilters.elements;
+        const visitNotes = {
+            pending: 'Jadwal hari ini dan berikutnya didahulukan. Jadwal yang lewat berada di akhir.',
+            approved: 'Persetujuan terbaru di atas. Nomor tetap sama saat dicari.',
+            rejected: 'Penolakan terbaru di atas. Nomor tetap sama saat dicari.'
+        };
+        let debounce;
+        let latestVisitDraw = 0;
+        function reloadVisits() {
+            clearTimeout(debounce);
+            fields.tanggal_selesai.min = fields.tanggal_mulai.value;
+            fields.tanggal_mulai.max = fields.tanggal_selesai.value;
+            if (visitFilters.reportValidity()) tableBlock.DataTable().ajax.reload(null, true);
+        }
 
         function filterStatus(status) {
-            // Reset active class
-            $('#btn-pending, #btn-approved, #btn-rejected').removeClass('active');
-            // Set active class to clicked button
-            $('#btn-' + status).addClass('active');
-
             statusSelected = status;
-            tableBlock.DataTable().ajax.reload();
+            fields.status.value = status;
+            $('#filters button').removeClass('active').attr('aria-pressed', 'false');
+            $('#btn-' + status).addClass('active').attr('aria-pressed', 'true');
+            $('#visit-number').text({pending:'ID Pengajuan', approved:'No. Persetujuan', rejected:'No. Penolakan'}[status]);
+            fields.urutan.options[0].text = {pending:'Jadwal terdekat', approved:'Persetujuan terbaru', rejected:'Penolakan terbaru'}[status];
+            fields.urutan.options[1].hidden = status === 'pending';
+            fields.urutan.value = 'default';
+            $('#visit-note').text(visitNotes[status]);
+            reloadVisits();
+        }
+
+        $(function () {
+            renderTableBlocks();
+            fields.kata.addEventListener('input', () => {
+                clearTimeout(debounce);
+                debounce = setTimeout(reloadVisits, 250);
+            });
+            fields.kata.addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    reloadVisits();
+                }
+            });
+            $(visitFilters).find('select,input[type=date]').on('change', function () {
+                $('#visit-note').text(fields.urutan.value === 'default' ? visitNotes[statusSelected] :
+                    'Urutan khusus aktif. Pilih Reset untuk kembali ke urutan awal.');
+                reloadVisits();
+            });
+            $('#visit-reset').on('click', () => {
+                fields.kata.value = fields.tanggal_mulai.value = fields.tanggal_selesai.value = '';
+                filterStatus(statusSelected);
+            });
+        });
+
+        function decisionFailed(xhr) {
+            $.unblockUI();
+            const message = xhr.status === 409 ? xhr.responseJSON?.message :
+                xhr.status === 403 ? 'Akun tidak memiliki izin untuk memproses kunjungan.' :
+                xhr.status === 422 ? 'Periksa data dan alasan penolakan.' :
+                'Muat ulang daftar dan periksa status sebelum mencoba lagi.';
+            Swal.fire('Keputusan belum dapat dikonfirmasi', message, 'error');
+            reloadVisits();
         }
 
         function approveKunjungan(id) {
@@ -145,6 +181,8 @@
                             id: id,
                             status: 'approved'
                         },
+                        dataType: 'json',
+                        error: decisionFailed,
                         success: function(res) {
                             Swal.fire(
                                 'Data Berhasil Disetujui!',
@@ -190,6 +228,8 @@
                             status: 'rejected',
                             catatan: result.value
                         },
+                        dataType: 'json',
+                        error: decisionFailed,
                         success: function(res) {
                             Swal.fire(
                                 'Data Berhasil Ditolak!',
@@ -204,90 +244,56 @@
             })
         }
 
-        function addFormValidation() {
-            let addForm = $('#addForm');
-            addForm.validate({
-                rules: {
-                    name: {
-                        required: true
-                    },
-                    email: {
-                        required: true
-                    },
-                    is_active: {
-                        required: true
-                    }
-                },
-            });
-        }
-
-        function editFormValidation() {
-            let addForm = $('#editForm');
-            addForm.validate({
-                rules: {
-                    name: {
-                        required: true,
-                    },
-                    email: {
-                        required: true
-                    },
-                    is_active: {
-                        required: true
-                    }
-                },
-            });
-        }
-
         function renderTableBlocks() {
-            if (tableBlock.length) {
-                tableBlock.DataTable({
-                    processing: true,
-                    serverSide: true, // Pastikan serverSide aktif untuk efisiensi
-                    dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-                    ajax: {
-                        url: getAllUrl,
-                        type: 'GET',
-                        data: function(d) {
-                            d.status = statusSelected; // Mengirim status ke Controller
+            tableBlock.DataTable({
+                processing: true,
+                serverSide: true,
+                ordering: false,
+                searching: false,
+                language: {
+                    lengthMenu: 'Tampilkan _MENU_ data',
+                    info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+                    infoEmpty: 'Tidak ada data',
+                    emptyTable: 'Tidak ada kunjungan yang sesuai.',
+                    zeroRecords: 'Tidak ada kunjungan yang sesuai.',
+                    processing: 'Memuat…',
+                    paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+                },
+                ajax: {
+                    url: getAllUrl,
+                    data: function (d) {
+                        for (const key of ['status','kata','tanggal_mulai','tanggal_selesai','urutan']) {
+                            d[key] = fields[key].value;
                         }
                     },
-                    columns: [
-    { data: 'DT_RowIndex', orderable: false, searchable: false },
-    { data: 'nama_institusi', name: 'nama_institusi' },
-    { data: 'user_id', name: 'user_id' },
-    { data: 'tanggal_kunjungan', name: 'tanggal_kunjungan' },
-    { 
-        // Gabung Waktu & Jumlah Pengunjung
-        data: null,
-        name: 'waktu_kunjungan',
-        render: function(data, type, row) {
-            let waktu = row.waktu_kunjungan ?? '-';
-            let jumlah = row.jumlah_pengunjung ?? '0';
-            return `${waktu} / ${jumlah} Orang`;
-        }
-    },
-    { data: 'tempat_id', name: 'tempat_id' }, // Tujuan Kunjungan
-    { 
-        // Kegiatan Kunjungan (Jika 'Lainnya', tampilkan 'kegiatan (tujuan_lainnya)')
-        data: 'kegiatan',
-        name: 'kegiatan',
-        render: function(data, type, row) {
-            if (!data) return '-';
-            
-            // Cek jika nilainya "lainnya" (case-insensitive)
-            if (data.toLowerCase() === 'lainnya') {
-                let detailLainnya = row.tujuan_lainnya ? ` (${row.tujuan_lainnya})` : '';
-                return `Lainnya${detailLainnya}`;
-            }
-            
-            return data;
-        }
-    },
-    { data: 'status', name: 'status' },
-    { data: 'aksi', name: 'aksi', orderable: false, searchable: false }
-]
-                });
-            }
+                    dataSrc: function (json) {
+                        if (Number(json.draw) >= latestVisitDraw) {
+                            latestVisitDraw = Number(json.draw);
+                            for (const key of ['pending','approved','rejected']) {
+                                $('#count-' + key).text(json.counts?.[key] ?? 0);
+                            }
+                        }
+                        return json.data;
+                    }
+                },
+                columns: [
+                    { data:'referensi', render: (id, type, row) => row.nomor_keputusan == null ? id :
+                        '<strong>' + row.nomor_keputusan + '</strong><small class="d-block text-nowrap">' + id + '</small>' },
+                    { data:'nama_institusi', render: (name, type, row) =>
+                        (name || '–') + '<small class="d-block">' + (row.user_id || '–') + '</small>' },
+                    { data:'tanggal_kunjungan' },
+                    { data:'waktu_kunjungan', render: (time, type, row) =>
+                        (time || '–') + ' / ' + row.jumlah_pengunjung + ' orang' },
+                    { data:'tempat_id', render: (place, type, row) => {
+                        const activity = (row.kegiatan || '').toLowerCase() === 'lainnya' ?
+                            row.tujuan_lainnya || 'Lainnya' : row.kegiatan || row.tujuan_lainnya;
+                        return place + '<small class="d-block">' + (activity || '–') + '</small>';
+                    }},
+                    { data:'status', render: (badge, type, row) => !row.keputusan ? badge :
+                        badge + '<small class="d-block">' + row.keputusan + '</small><small>' + row.petugas + '</small>' },
+                    { data:'aksi' }
+                ]
+            });
         }
 
         function detailKunjungan(id) {

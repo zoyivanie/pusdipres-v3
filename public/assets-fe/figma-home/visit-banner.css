@@ -1,0 +1,6 @@
+.ph-visit-banner {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #000 url("./tata-tertib-kunjungan.png") center / contain no-repeat;
+}

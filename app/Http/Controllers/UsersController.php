@@ -14,43 +14,35 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Auth;
+use App\Support\OperationalAccess;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 
 class UsersController extends Controller
 {
+    private function manageableUsers()
+    {
+        return User::whereHas('roles', fn ($q) => $q->where('guard_name', 'web'))
+            ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', OperationalAccess::PROTECTED_ROLES))
+            ->where('users.id', '!=', auth()->id());
+    }
+
+    private function assignableRoles()
+    {
+        return Role::where('guard_name', 'web')->whereNotIn('name', OperationalAccess::PROTECTED_ROLES);
+    }
+
     public function index()
     {
-        $dataRole = Role::query();
-        if (auth()->user()->hasRole('Developer')) {
-            $roles = $dataRole->get();
-        } elseif (auth()->user()->hasRole('Superadmin')) {
-            $roles = $dataRole->whereNotIn('name', ['Developer', 'Superadmin'])->get();
-        } else {
-            $roles = $dataRole->whereNotIn('name', ['Developer', 'Superadmin', 'Admin'])->get();
-        }
-        // $departemen = Departemen::get();
+        $roles = $this->assignableRoles()->get();
         return view('pages.users.index', compact('roles'));
     }
 
     public function getAll()
     {
-        $user = Auth::user()->roles->pluck('name')->first();
-        $q = User::whereHas('modelRole', function (Builder $q) use ($user) {
-            $q->whereHas('role', function (Builder $qq) use ($user) {
-                if ($user == 'Developer') {
-                    $qq->where('name', '!=', $user);
-                } elseif ($user == 'Superadmin') {
-                    $qq->whereNotIn('name', ['Developer', 'Superadmin']);
-                } else {
-                    $qq->whereNotIn('name', ['Developer', 'Superadmin', 'Admin']);
-                }
-
-                $qq->where('name', '!=', 'Umum');
-            });
-        })->get();
-
+        $q = $this->manageableUsers()->whereDoesntHave('roles', fn ($q) => $q->where('name', 'Umum'))->get();
 
         return DataTables::of($q)
             ->addColumn('role_name', function ($query) {
@@ -104,7 +96,7 @@ class UsersController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'role' => 'required',
+            'role' => ['required', 'string', Rule::in($this->assignableRoles()->pluck('name')->all())],
             'email' => [
                 'required',
                 Rule::unique('users', 'email'),
@@ -158,6 +150,7 @@ class UsersController extends Controller
             $user->assignRole($request->role);
 
             DB::commit();
+            Log::info('pusdipres.user.created', ['actor' => auth()->id(), 'user_id' => $user->id, 'role' => $user->roles->pluck('name')->all()]);
 
             return redirect()->back()->with('success', 'Pengguna berhasil ditambahkan');
         } catch (\Throwable $th) {
@@ -169,13 +162,8 @@ class UsersController extends Controller
     public function edit(Request $request)
     {
         try {
-            $dataRole = Role::query();
-            if (auth()->user()->hasRole('Developer')) {
-                $roles = $dataRole->get();
-            } else {
-                $roles = $dataRole->whereNotIn('name', ['Superadmin', 'Developer'])->get();
-            }
-            $user = User::findOrFail(Crypt::decrypt($request->id));
+            $roles = $this->assignableRoles()->get();
+            $user = $this->manageableUsers()->findOrFail(Crypt::decrypt($request->id));
             return response()->view('pages.users.edit', compact('roles', 'user'));
         } catch (\Throwable $th) {
             return response()->view('error.notFoundInModal');
@@ -185,8 +173,8 @@ class UsersController extends Controller
     public function resetPassword(Request $request)
     {
         try {
-            $roles = Role::all();
-            $user = User::findOrFail(Crypt::decrypt($request->id));
+            $roles = $this->assignableRoles()->get();
+            $user = $this->manageableUsers()->findOrFail(Crypt::decrypt($request->id));
             return response()->view('pages.users.resetPassword', compact('roles', 'user'));
         } catch (\Throwable $th) {
             return response()->view('error.notFoundInModal');
@@ -198,7 +186,7 @@ class UsersController extends Controller
         // dd($request->all());
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'role' => 'required',
+            'role' => ['required', 'string', Rule::in($this->assignableRoles()->pluck('name')->all())],
             'no_wa' => 'required',
             'departemen_id' => 'required',
             'email' => [
@@ -225,7 +213,7 @@ class UsersController extends Controller
         DB::beginTransaction();
 
         try {
-            $user = User::find(Crypt::decrypt($id));
+            $user = $this->manageableUsers()->findOrFail(Crypt::decrypt($id));
             $user->name = $request->name;
             $user->email = $request->email;
             $user->is_active = $request->is_active;
@@ -249,6 +237,7 @@ class UsersController extends Controller
 
             $user->syncRoles($request->role);
             DB::commit();
+            Log::info('pusdipres.user.updated', ['actor' => auth()->id(), 'user_id' => $user->id, 'role' => $user->roles->pluck('name')->all()]);
 
             return redirect()->back()->with('success', 'Pengguna berhasil diubah');
         } catch (\Throwable $th) {
@@ -274,11 +263,12 @@ class UsersController extends Controller
         DB::beginTransaction();
 
         try {
-            $user = User::find(Crypt::decrypt($id));
+            $user = $this->manageableUsers()->findOrFail(Crypt::decrypt($id));
             $user->password = Hash::make($request->password);
 
             $user->save();
             DB::commit();
+            Log::info('pusdipres.user.password_changed', ['actor' => auth()->id(), 'user_id' => $user->id, 'role' => $user->roles->pluck('name')->all()]);
 
             return redirect()->back()->with('success', 'Reset Password berhasil');
         } catch (\Throwable $th) {
@@ -290,8 +280,9 @@ class UsersController extends Controller
     public function destroy(Request $request)
     {
         $id = Crypt::decrypt($request->id);
-        $menu = User::find($id);
+        $menu = $this->manageableUsers()->findOrFail($id);
         $menu->delete();
+        Log::info('pusdipres.user.deleted', ['actor' => auth()->id(), 'user_id' => $id]);
 
         return response()->json();
     }
@@ -368,7 +359,7 @@ class UsersController extends Controller
     public function verifikasiAccountReq($id)
     {
         $id = Crypt::decrypt($id);
-        $user = User::find($id);
+        $user = $this->manageableUsers()->whereHas('roles', fn ($q) => $q->where('name', 'Umum'))->findOrFail($id);
         $user->is_active = 1;
         $user->approve_by = Auth::user()->id;
         $user->save();
@@ -379,7 +370,7 @@ class UsersController extends Controller
     public function showAccountReq($id)
     {
         $id = Crypt::decrypt($id);
-        $user = User::find($id);
+        $user = $this->manageableUsers()->whereHas('roles', fn ($q) => $q->where('name', 'Umum'))->findOrFail($id);
         $view = view('pages.user-umum._show', compact('user'))->render();
         return response()->json(['html' => $view]);
         // return response()->json($user);

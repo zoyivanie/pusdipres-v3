@@ -12,7 +12,14 @@
             <div
                 class="form-container relative  lg:relative lg:w-[55%] flex items-start -mt-[50%] lg:mt-0 z-5 p-6 bg-transparent lg:bg-gray-50  lg:pt-6 overflow-y-auto">
                 <div class="bg-white p-4 md:p-10 rounded-xl shadow-xl w-full space-y-4">
-                    <div id="form-messages"></div>
+                    <div id="form-messages" role="alert" tabindex="-1">
+                        @if (session('success'))
+                            <div class="alert alert-success">{{ session('success') }}</div>
+                        @endif
+                        @foreach ($errors->all() as $error)
+                            <div class="alert alert-danger">{{ $error }}</div>
+                        @endforeach
+                    </div>
                     <div id="account-type" class="space-y-4">
                         <p class="text-lg font-medium text-black">Pendaftaran Akun Pengguna</p>
                         <p class="text-black text-sm">Pilih jenis akun Anda</p>
@@ -72,7 +79,7 @@
                             </svg>
                         </button>
                     </div>
-                    <form id="form" action="{{ route('register.post') }}" method="post" enctype="multipart/form-data"
+                    <form id="form" data-public-auth="register" action="{{ route('register.post') }}" method="post" enctype="multipart/form-data"
                         class="max-w-4xl mx-auto mt-0 bg-white hidden relative">
                         @csrf
                         @honeypot
@@ -346,78 +353,6 @@
     <script src="{{ asset('assets') }}/app-assets/vendors/js/vendors.min.js"></script>
     <script src="{{ asset('assets') }}/app-assets/vendors/js/forms/validation/jquery.validate.min.js"></script>
     <script>
-        // <script>
-        $(document).ready(function() {
-            // ... (Variabel awal Anda tetap sama)
-            const $form = $('#form');
-            const $overlay = $('.form-process');
-            const $submitButton = $('#register');
-
-            // Mencegat event submit pada formulir
-            $form.submit(function(e) {
-                // SELALU cegah form submit default (kita akan submit pakai AJAX)
-                e.preventDefault();
-
-                // Ambil type akun terbaru
-                currentType = $('#jenis_akun').val() || "";
-
-                // Cek validasi dengan .valid()
-                if (!$form.valid()) {
-                    // JIKA VALIDASI GAGAL:
-                    $overlay.addClass('hidden');
-                    return;
-                }
-
-                // JIKA VALIDASI SUKSES (TRUE):
-
-                // 1. Tampilkan overlay
-                $overlay.removeClass('hidden');
-                $submitButton.prop('disabled', true); // Nonaktifkan tombol
-
-                // 2. Kirim data form menggunakan AJAX
-                $.ajax({
-                    url: $form.attr('action'), // Menggunakan URL action dari form Anda
-                    type: $form.attr('method'), // Menggunakan method dari form Anda
-                    data: $form.serialize(), // Mengambil semua data form
-                    success: function(response) {
-                        // Hapus overlay dan nonaktifkan tombol submit
-                        $overlay.addClass('hidden');
-                        $submitButton.prop('disabled', false);
-
-                        // --- GANTI LOGIKA INI SESUAI RESPON SERVER ANDA ---
-                        if (response.success) {
-                            clearAllFormFields();
-                            hideForm();
-                            //Tampilkan sukses
-                            $('#form-messages').html('<div class="alert alert-success">' +
-                                response.message + '</div>');
-                        } else {
-                            //Tampilkan error dari server
-                            $('#form-messages').html('<div class="alert alert-danger">' +
-                                response.message + '</div>');
-                            // scroll to top to show form errors
-                            $('html, body').animate({
-                                scrollTop: $('#form-messages').offset().top - 100
-                            }, 500);
-                        }
-                        // ----------------------------------------------------
-                    },
-                    error: function(xhr, status, error) {
-                        // Hapus overlay dan aktifkan kembali tombol jika ada error server/network
-                        $overlay.addClass('hidden');
-                        $submitButton.prop('disabled', false);
-                        $('#form-messages').html(
-                            '<div class="alert alert-danger">Terjadi kesalahan saat menghubungi server.</div>'
-                        );
-                        console.error("AJAX Error:", status, error);
-                    }
-                });
-            });
-        });
-    </script>
-    </script>
-
-    <script>
         const form = document.getElementById('form');
         const accountTypeSection = document.getElementById('account-type');
         let type = ""
@@ -460,7 +395,7 @@
                 document.getElementById('keperluan').classList.remove('hidden');
             }
 
-            $('#form-messages').html('');
+            $('#form-messages').prop('hidden', true).empty();
         }
 
         function hideForm() {
@@ -498,7 +433,7 @@
 
             // 5. Menghapus Pesan Error Global
             // Menghapus pesan error yang ditampilkan di div khusus (misalnya, #form-errors)
-            $('#form-messages').html('');
+            $('#form-messages').prop('hidden', true).empty();
         }
 
         btnUmum.addEventListener('click', function() {
@@ -1001,7 +936,7 @@
 
             var viewportHeight = window.innerHeight;
             var screenWidth = window.innerWidth;
-            var headerHeight = header.offsetHeight;
+            var headerHeight = header ? header.offsetHeight : 0;
             var desktopBreakpoint = 992;
 
             var heightContent = viewportHeight - headerHeight;

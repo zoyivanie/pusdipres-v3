@@ -9,6 +9,7 @@ use App\Models\LayananPublikMekanisme;
 use App\Models\PermintaanStudi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Yajra\DataTables\Facades\DataTables;
@@ -112,23 +113,79 @@ class LayananPublikController extends Controller
         return redirect()->route('layanan-publik.kunjungan.index')->with('success', 'Data berhasil di simpan');
     }
 
+    private function visitList(Request $request)
+    {
+        $filters = $request->validate([
+            'status' => 'required|in:pending,approved,rejected',
+            'tanggal_mulai' => 'nullable|date_format:Y-m-d',
+            'tanggal_selesai' => 'nullable|date_format:Y-m-d',
+            'kata' => 'nullable|string|max:150',
+            'urutan' => 'nullable|in:default,agenda,oldest',
+        ]);
+        $status = $filters['status'];
+        $query = LayananPublikKunjungan::with(['user:id,name', 'tempat:id,nama', 'user_verifikasi:id,name'])
+            ->where('status', $status);
+        if ($request->filled('tanggal_mulai')) {
+            $query->whereDate('tanggal_kunjungan', '>=', $filters['tanggal_mulai']);
+        }
+        if ($request->filled('tanggal_selesai')) {
+            $query->whereDate('tanggal_kunjungan', '<=', $filters['tanggal_selesai']);
+        }
+        if ($request->filled('kata')) {
+            $term = trim($filters['kata']);
+            $query->where(function ($q) use ($term) {
+                if (preg_match('/^KJG-([0-9]+)$/i', $term, $match)) {
+                    $q->where('id', (int) $match[1]);
+                    return;
+                }
+                if (ctype_digit($term)) {
+                    $q->where('nomor_keputusan', (int) $term);
+                    return;
+                }
+                $like = '%'.$term.'%';
+                $q->where('nama_institusi', 'like', $like)
+                    ->orWhere('kegiatan', 'like', $like)
+                    ->orWhere('tujuan_lainnya', 'like', $like)
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like))
+                    ->orWhereHas('tempat', fn ($t) => $t->where('nama', 'like', $like));
+            });
+        }
+
+        if ($request->urutan === 'oldest') {
+            return $query->orderBy('created_at')->orderBy('id');
+        }
+        if ($status !== 'pending' && $request->urutan !== 'agenda') {
+            return $query->orderByDesc('nomor_keputusan')->orderByDesc('id');
+        }
+
+        $today = now('Asia/Jakarta')->toDateString();
+        return $query
+            ->orderByRaw('CASE WHEN tanggal_kunjungan >= ? THEN 0 WHEN tanggal_kunjungan IS NULL THEN 2 ELSE 1 END', [$today])
+            ->orderByRaw('CASE WHEN tanggal_kunjungan >= ? THEN tanggal_kunjungan END ASC', [$today])
+            ->orderByDesc('tanggal_kunjungan')
+            ->orderByRaw("CASE WHEN waktu_kunjungan = 'pagi' THEN 0 ELSE 1 END")
+            ->orderBy('created_at')->orderBy('id');
+    }
+
     public function getDataKunjungan(Request $request)
     {
-        $status = $request->status; // Ambil status dari AJAX call
-
-        $q = LayananPublikKunjungan::where('status', $status) // Filter berdasarkan tab yang dipilih
-            ->orderBy('tanggal_kunjungan', 'asc')
-            ->get();
+        $q = $this->visitList($request);
+        $counts = LayananPublikKunjungan::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')->pluck('total', 'status');
 
         return DataTables::of($q)
+            ->with('counts', $counts)
+            ->addColumn('referensi', fn ($row) => $row->referensi())
+            ->addColumn('petugas', fn ($row) => $row->user_verifikasi?->name ?? '-')
+            ->addColumn('keputusan', fn ($row) => $row->waktuKeputusan())
             ->editColumn('status', function ($query) {
-                if ($query->status == 'pending') {
-                    return '<span class="badge badge-light-warning">Menunggu Di Verifikasi</span>';
-                } else if ($query->status == 'approved') {
-                    return '<span class="badge badge-light-success">Di Setujui</span>';
-                } else {
-                    return '<span class="badge badge-light-danger">Di Tolak</span>';
+                if ($query->status === 'pending') {
+                    return '<span class="badge badge-light-warning">Menunggu Verifikasi</span>';
                 }
+                if ($query->status === 'approved') {
+                    return '<span class="badge badge-light-success">Disetujui</span>';
+                }
+                return '<span class="badge badge-light-danger">Ditolak</span>';
             })
             ->editColumn('tanggal_kunjungan', function ($query) {
                 return dateIndo($query->tanggal_kunjungan);
@@ -170,7 +227,9 @@ class LayananPublikController extends Controller
                 return $btn;
             })
             ->rawColumns(['aksi', 'status'])
-            ->addIndexColumn()
+            ->only(['referensi', 'nomor_keputusan', 'nama_institusi', 'user_id', 'tanggal_kunjungan',
+                'waktu_kunjungan', 'jumlah_pengunjung', 'tempat_id', 'kegiatan', 'tujuan_lainnya', 'status',
+                'aksi', 'keputusan', 'petugas'])
             ->make(true);
     }
 
@@ -293,52 +352,57 @@ class LayananPublikController extends Controller
 
     public function exportKunjungan(Request $request)
     {
-        // dd($request->all());
-        $data = LayananPublikKunjungan::whereBetween('tanggal_kunjungan', [$request->tanggal_mulai, $request->tanggal_selesai])->get();
-        if (count($data) == 0) {
-            return redirect()->back()->with('error', 'Tidak ada data kunjungan pada tanggal' . dateIndo($request->tanggal_mulai) . ' s/d ' . dateIndo($request->tanggal_selesai));
+        $data = $this->visitList($request)->get();
+        if ($data->isEmpty()) {
+            return back()->with('error', 'Tidak ada kunjungan yang sesuai dengan filter.');
         }
-
-        $datas['data'] = $data;
-        $datas['judul'] = 'Data Kunjungan ' . dateIndo($request->tanggal_mulai) . ' s/d ' . dateIndo($request->tanggal_selesai);
-
-        // export excel
-        return Excel::download(new KunjunganExport($datas), 'Data Kunjungan ' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new KunjunganExport(['data' => $data]),
+            'Kunjungan-'.$request->status.'-'.date('Y-m-d').'.xlsx');
     }
 
     public function postStatus(Request $request)
     {
-        $validateData = Validator::make($request->all(), [
-            'id' => 'required',
-            'status' => 'required'
+        $input = $request->validate([
+            'id' => 'required|string',
+            'status' => 'required|in:approved,rejected',
+            'catatan' => 'nullable|required_if:status,rejected|string',
         ]);
+        $id = Crypt::decrypt($input['id']);
+        $status = $input['status'];
 
-        if ($validateData->fails()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $validateData->errors()
-            ]);
+        // Serialise allocation per status. Deleting a visit must not recycle its number.
+        $number = DB::transaction(function () use ($id, $status, $input) {
+            $visit = LayananPublikKunjungan::lockForUpdate()->findOrFail($id);
+            if ($visit->status !== 'pending') {
+                return null;
+            }
+            $counter = DB::table('kunjungan_counters')->where('status', $status);
+            $current = $counter->lockForUpdate()->value('nomor');
+            if ($current === null) {
+                throw new \RuntimeException('Penghitung kunjungan belum tersedia.');
+            }
+            $number = (int) $current + 1;
+            $counter->update(['nomor' => $number]);
+            $visit->status = $status;
+            $visit->catatan_penolakan = $status === 'rejected' ? $input['catatan'] : null;
+            $visit->approved_by = auth()->id();
+            $visit->nomor_keputusan = $number;
+            $visit->diputuskan_pada = now('Asia/Jakarta');
+            $visit->saveOrFail();
+            return $number;
+        }, 3);
+
+        if ($number === null) {
+            return response()->json(['message' => 'Pengajuan ini sudah diproses. Daftar telah diperbarui.'], 409);
         }
-
-        $id = Crypt::decrypt($request->id);
-        $data = LayananPublikKunjungan::find($id);
-        $data->status = $request->status;
-        if ($request->status == 'rejected') {
-            $data->catatan_penolakan = $request->catatan;
-        }
-        $data->approved_by = auth()->user()->id;
-        $data->save();
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Data berhasil diupdate'
-        ]);
+        $label = $status === 'approved' ? 'persetujuan' : 'penolakan';
+        return response()->json(['status' => 'success', 'message' => "Nomor {$label} {$number} berhasil dicatat."]);
     }
 
     public function detailKunjunganFE($id)
     {
         $id = Crypt::decrypt($id);
-        $data = LayananPublikKunjungan::find($id);
+        $data = LayananPublikKunjungan::where('user_id', auth()->id())->findOrFail($id);
         return view('pages.layanan-publik.kunjungan.detail-fe', compact('data'));
     }
 

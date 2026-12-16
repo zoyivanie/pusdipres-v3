@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use App\Models\Role as RoleModel;
+use App\Support\OperationalAccess;
+use Illuminate\Support\Facades\Log;
+use Spatie\Permission\PermissionRegistrar;
 use App\Models\RolePermission;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
@@ -23,12 +25,7 @@ class RoleManagementController extends Controller
 {
     public function index()
     {
-        if (auth()->user()->hasRole('Developer')) {
-            $arrayRole = ['Developer'];
-        } else {
-            $arrayRole = ['Superadmin', 'Developer'];
-        }
-        $roles = Role::whereNotIn('name', $arrayRole)->get();
+        $roles = $this->editableRoles()->get();
         $data['roles'] = $roles;
         // dd($data);
         return view('pages.role-management.role-index', $data);
@@ -37,7 +34,7 @@ class RoleManagementController extends Controller
     public function storeRole(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|unique:roles,name',
+            'name' => 'required|string|max:100|not_in:Superadmin,Developer,Umum|unique:roles,name',
         ], [
             'name.required' => 'Nama Role tidak boleh kosong',
             'name.unique' => 'Role sudah ada',
@@ -50,13 +47,14 @@ class RoleManagementController extends Controller
         $role = new Role();
         $role->name = $request->name;
         $role->save();
+        Log::info('pusdipres.role.saved', ['actor' => auth()->id(), 'role_id' => $role->id, 'name' => $role->name]);
 
         return redirect()->back()->with('success', 'Role berhasil ditambahkan');
     }
 
     public function editRole(Request $request)
     {
-        $role = Role::find(Crypt::decrypt($request->id));
+        $role = $this->editableRoles()->findOrFail(Crypt::decrypt($request->id));
         $data['html'] = view('pages.role-management.partial._modal_edit_role', compact('role'))->render();
         return response()->json($data);
     }
@@ -64,7 +62,7 @@ class RoleManagementController extends Controller
     public function updateRole(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|unique:roles,name,' . $id,
+            'name' => 'required|string|max:100|not_in:Superadmin,Developer,Umum|unique:roles,name,' . $id,
         ], [
             'name.required' => 'Nama Role tidak boleh kosong',
             'name.unique' => 'Role sudah ada',
@@ -74,21 +72,26 @@ class RoleManagementController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $role = Role::findOrFail($id);
+        $role = $this->editableRoles()->findOrFail($id);
         $role->name = $request->name;
         $role->save();
+        Log::info('pusdipres.role.saved', ['actor' => auth()->id(), 'role_id' => $role->id, 'name' => $role->name]);
 
         return redirect()->back()->with('success', 'Role berhasil diubah');
     }
 
     public function destroyRole($id)
     {
-        $role = Role::findOrFail(Crypt::decrypt($id));
+        $role = $this->editableRoles()->findOrFail(Crypt::decrypt($id));
 
-        MenuRole::where('role_id', $role->id)->delete();
-        RolePermission::where('role_id', $role->id)->delete();
-
-        $role->delete();
+        if ($role->users()->exists()) {
+            return redirect()->back()->with('error', 'Pindahkan pengguna aktif role ini sebelum menghapusnya.');
+        }
+        DB::transaction(function () use ($role) {
+            MenuRole::where('role_id', $role->id)->delete();
+            $role->delete();
+        });
+        Log::info('pusdipres.role.deleted', ['actor' => auth()->id(), 'role_id' => $role->id]);
 
         return redirect()->back()->with('success', 'Role berhasil dihapus');
     }
@@ -140,17 +143,6 @@ class RoleManagementController extends Controller
             ->addIndexColumn()
             ->rawColumns(['aksi', 'is_active'])
             ->make(true);
-    }
-
-    public function assignPermission(Request $request, $roleId)
-    {
-        if (is_array($request->permission)) {
-            $role = Role::find($roleId);
-            $role->syncPermissions($request->permission);
-        } else {
-            $role = Role::find($roleId);
-            $role->syncPermissions([$request->permission]);
-        }
     }
 
     public function listMenu()
@@ -353,26 +345,8 @@ class RoleManagementController extends Controller
 
             $menu->save();
 
-            if (auth()->user()->hasRole('Developer')) {
-                $role = Role::where('name', 'Developer')->get();
-
-                if ($request->jenis_menu == 'menu-sub' || $request->jenis_menu == 'single-menu') {
-                    Permission::updateOrCreate(
-                        ['name' => $menu->route_name]
-                    );
-
-                    if ($request->jenis_menu == 'menu-sub') {
-                        $user = auth()->user();
-                        $user->givePermissionTo($request->route_name);
-                    }
-                }
-
-                foreach ($role as $key => $value) {
-                    $menuRole = new MenuRole();
-                    $menuRole->role_id = $value->id;
-                    $menuRole->menu_id = $menu->id;
-                    $menuRole->save();
-                }
+            if (in_array($request->jenis_menu, ['menu-sub', 'single-menu'], true) && Route::has($menu->route_name)) {
+                Permission::findOrCreate($menu->route_name, 'web');
             }
             DB::commit();
         } catch (\Throwable $th) {
@@ -451,29 +425,8 @@ class RoleManagementController extends Controller
 
             $menu->save();
 
-            if (auth()->user()->hasRole('Developer')) {
-                // Permission::where('name', $menu->route_name)->delete();
-                // MenuPermission::where('menu_id', $id)->delete();
-                // MenuRole::where('menu_id', $id)->delete();
-                $role = Role::where('name', 'Developer')->get();
-
-                if ($request->jenis_menu == 'menu-sub' || $request->jenis_menu == 'single-menu') {
-                    Permission::updateOrCreate(
-                        ['name' => $menu->route_name]
-                    );
-
-                    if ($request->jenis_menu == 'menu-sub') {
-                        $user = auth()->user();
-                        $user->givePermissionTo($request->route_name);
-                    }
-                }
-
-                foreach ($role as $key => $value) {
-                    $menuRole = new MenuRole();
-                    $menuRole->role_id = $value->id;
-                    $menuRole->menu_id = $menu->id;
-                    $menuRole->save();
-                }
+            if (in_array($request->jenis_menu, ['menu-sub', 'single-menu'], true) && Route::has($menu->route_name)) {
+                Permission::findOrCreate($menu->route_name, 'web');
             }
             DB::commit();
             return redirect()->back()->with('success', 'Menu berhasil diperbarui');
@@ -578,6 +531,7 @@ class RoleManagementController extends Controller
     public function updatePermission(Request $request, $id)
     {
         $permission = Permission::findOrFail($id);
+        abort_if($permission->name !== $request->name && (Route::has($permission->name) || Route::has($request->name)), 403);
         $permission->name = $request->name;
         $permission->alias = $request->alias;
         if (!empty($permission->type)) {
@@ -618,82 +572,84 @@ class RoleManagementController extends Controller
     public function deletePermission(Request $request)
     {
         $permission = Permission::findOrFail(Crypt::decrypt($request->id));
+        abort_if(Route::has($permission->name) || $permission->roles()->exists() || $permission->users()->exists(), 403);
         RolePermission::where('permission_id', $permission->id)->delete();
         MenuPermission::where('permission_id', $permission->id)->delete();
         $permission->delete();
         return response()->json();
     }
 
-    public function accessRights()
+    private function editableRoles()
     {
-        if (auth()->user()->hasRole('Developer')) {
-            $arrayRole = ['Developer'];
-        } else {
-            $arrayRole = ['Superadmin', 'Developer'];
-        }
-
-        $data['roles'] = RoleModel::whereNotIn('name', $arrayRole)->with(['menus'])->get();
-        $data['menus'] = AppMenu::whereNull('parent_id')->orderBy('sort', 'asc')->get();
-
-        $menuPermission = MenuPermission::pluck('permission_id')->toArray();
-        $data['other_permissions'] = Permission::whereNotIn('id', $menuPermission)->get();
-        return view('pages.role-management.access-rights.index', $data);
+        return Role::where('guard_name', 'web')
+            ->whereNotIn('name', array_merge(OperationalAccess::PROTECTED_ROLES, ['Umum']))
+            ->whereNotIn('id', auth()->user()->roles->modelKeys());
     }
 
-    public function updateAccessRights(Request $request)
+    private function accessOptions()
     {
-        // dd($request->all());
+        $permissions = OperationalAccess::permissions()->filter(fn ($p) =>
+            !OperationalAccess::reserved($p->name) && auth()->user()->can($p->name)
+        );
+        return [$permissions, OperationalAccess::menus($permissions->pluck('name')->all())];
+    }
 
-        if (empty($request->menuRole)) {
-            if (auth()->user()->hasRole('Superadmin')) {
-                MenuRole::where('role_id', '!=', 1)->where('role_id', $request->role_id)->delete();
-            } else {
-                MenuRole::where('role_id', $request->role_id)->delete();
-            }
-        }
-        if (empty($request->rolePermission)) {
-            if (auth()->user()->hasRole('Superadmin')) {
-                RolePermission::where('role_id', '!=', 1)->where('role_id', $request->role_id)->delete();
-            } else {
-                RolePermission::where('role_id', $request->role_id)->delete();
-            }
-        }
+    public function accessRights(Request $request)
+    {
+        $roles = $this->editableRoles()->orderBy('name')->get();
+        $role = $roles->firstWhere('id', $request->query('role_id')) ?? $roles->first();
+        [$permissions, $menus] = $this->accessOptions();
+        $selected = $role ? $role->permissions->modelKeys() : [];
+        $visible = $role ? MenuRole::where('role_id', $role->id)->pluck('menu_id')->all() : [];
+        $revision = OperationalAccess::revision($selected, $visible);
+        return view('pages.role-management.access-rights.index',
+            compact('roles', 'role', 'permissions', 'menus', 'selected', 'visible', 'revision'));
+    }
 
-        if (isset($request->menuRole)) {
-            foreach ($request->menuRole as $key => $value) {
-                foreach ($value as $menuId) {
-                    MenuRole::updateOrCreate(
-                        ['role_id' => $key, 'menu_id' => $menuId],
-                    );
-                }
-                if (auth()->user()->hasRole('Superadmin')) {
-                    MenuRole::whereNotIn('menu_id', $value)->where('role_id', '!=', 1)->where('role_id', $key)->delete();
-                } else {
-                    MenuRole::whereNotIn('menu_id', $value)->where('role_id', $key)->delete();
-                }
-            }
-        }
+    public function updateAccessRights(Request $request, PermissionRegistrar $registrar)
+    {
+        $data = $request->validate([
+            'role_id' => 'required|integer',
+            'permissions' => 'sometimes|array',
+            'permissions.*' => 'integer|distinct',
+            'menus' => 'sometimes|array',
+            'menus.*' => 'integer|distinct',
+            'revision' => 'required|string|size:64',
+            'complete' => 'required|in:1',
+        ]);
+        $changes = DB::transaction(function () use ($data) {
+            $role = $this->editableRoles()->lockForUpdate()->findOrFail($data['role_id']);
+            [$permissions, $menus] = $this->accessOptions();
+            $grants = array_map('intval', $data['permissions'] ?? []);
+            $show = array_map('intval', $data['menus'] ?? []);
+            abort_if(array_diff($grants, $permissions->modelKeys()) || array_diff($show, $menus->keys()->all()), 403);
 
-        if (isset($request->rolePermission)) {
-            $arrRole = [];
-            foreach ($request->rolePermission as $roleId => $value) {
-                $arrPermission = [];
-                $arrRole[] = $roleId;
-                foreach ($value as $permissionId => $v) {
-                    $permission = Permission::find($permissionId);
-                    $arrPermission[] = $permission->name;
-                }
-                $role = Role::find($roleId);
-                $role->syncPermissions($arrPermission);
-                if (auth()->user()->hasRole('Superadmin')) {
-                    RolePermission::whereNotIn('role_id', $arrRole)->where('role_id', '!=', 1)->delete();
-                } else {
-                    RolePermission::whereNotIn('role_id', $arrRole)->delete();
-                }
+            $before = $role->permissions->modelKeys();
+            $visible = MenuRole::where('role_id', $role->id)->pluck('menu_id')->all();
+            if (!hash_equals(OperationalAccess::revision($before, $visible), $data['revision'])) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'revision' => 'Hak akses berubah. Muat ulang halaman sebelum menyimpan.',
+                ]);
             }
-        }
-
-        // die();
-        return redirect()->back()->with('success', 'Akses berhasil diupdate');
+            $removed = array_diff(array_intersect($before, $permissions->modelKeys()), $grants);
+            $added = array_diff($grants, $before);
+            $hidden = array_diff(array_intersect($visible, $menus->keys()->all()), $show);
+            $shown = array_diff($show, $visible);
+            if ($removed) {
+                $role->permissions()->detach($removed);
+            }
+            if ($added) {
+                $role->permissions()->attach(array_values($added));
+            }
+            MenuRole::where('role_id', $role->id)->whereIn('menu_id', $hidden)->delete();
+            foreach ($shown as $menu) {
+                MenuRole::firstOrCreate(['role_id' => $role->id, 'menu_id' => $menu]);
+            }
+            return ['actor' => auth()->id(), 'role_id' => $role->id] + compact('added', 'removed', 'hidden', 'shown');
+        });
+        $registrar->forgetCachedPermissions();
+        Log::info('pusdipres.access.updated', $changes);
+        return redirect()->route('role-management.access-rights.index', ['role_id' => $data['role_id']])
+            ->with('success', 'Hak akses role berhasil disimpan.');
     }
 }

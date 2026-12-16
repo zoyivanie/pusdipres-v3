@@ -7,13 +7,13 @@
     @yield('custom-css')
     <script src='https://cdn.jsdelivr.net/npm/fullcalendar/index.global.min.js'></script>
 
-</head>
+<link rel="stylesheet" href="{{ asset('assets-fe/figma-home/home.css') }}"><link rel="stylesheet" href="{{ asset('assets-fe/figma-home/frontend.css') }}"></head>
 
-<body>
+<body class="ph-page ph-legacy">
     <!-- ============================================== -->
     <!-- 1. CONTAINER HEADER (FIXED) -->
     <!-- ============================================== -->
-    {{-- @include('fe.parts.header') --}}
+    {{-- @include('fe.parts.home-figma-header') --}}
 
     <!-- ============================================== -->
     <!-- CONTAINER UTAMA KONTEN -->
@@ -22,11 +22,11 @@
         @yield('content')
     </main>
     
-    @include('fe.parts.footer')
+    @include('fe.parts.home-figma-footer')
 
     @stack('custome-scripts')
 
 
-</body>
+@include('fe.parts.home-figma-dialogs')<script src="{{ asset('assets-fe/figma-home/home.js') }}" defer></script><script src="{{ asset('assets-fe/figma-home/frontend.js') }}" defer></script></body>
 
 </html>

@@ -17,13 +17,13 @@
         gtag('js', new Date());
         gtag('config', 'G-8RES5HEB54');
     </script>
-</head>
+<link rel="stylesheet" href="{{ asset('assets-fe/figma-home/home.css') }}"><link rel="stylesheet" href="{{ asset('assets-fe/figma-home/frontend.css') }}"></head>
 
-<body>
+<body class="ph-page ph-legacy">
     <!-- ============================================== -->
     <!-- 1. CONTAINER HEADER (FIXED) -->
     <!-- ============================================== -->
-    @include('fe.parts.header')
+    @include('fe.parts.home-figma-header')
 
     <!-- ============================================== -->
     <!-- CONTAINER UTAMA KONTEN -->
@@ -33,7 +33,7 @@
         @include('fe.parts.accessibility-toolbar')
     </main>
 
-    @include('fe.parts.footer')
+    @include('fe.parts.home-figma-footer')
 
     @stack('custome-scripts')
 
@@ -52,6 +52,6 @@
         })();
     </script>
     <!--End of Tawk.to Script-->
-</body>
+@include('fe.parts.home-figma-dialogs')<script src="{{ asset('assets-fe/figma-home/home.js') }}" defer></script><script src="{{ asset('assets-fe/figma-home/frontend.js') }}" defer></script></body>
 
 </html>

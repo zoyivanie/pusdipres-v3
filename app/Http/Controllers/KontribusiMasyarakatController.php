@@ -110,7 +110,7 @@ class KontribusiMasyarakatController extends Controller
     public function detailArtikelFe($id)
     {
         $id = Crypt::decrypt($id);
-        $data = KontenKontribusiMasyarakat::find($id);
+        $data = KontenKontribusiMasyarakat::where('created_by', auth()->id())->findOrFail($id);
         return view('pages.kontribusi-masyarakat._detail_fe', compact('data'));
     }
 
