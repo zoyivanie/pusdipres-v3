@@ -52,9 +52,7 @@ class LoginController extends Controller
                 'nomor_identitas' => 'required',
                 'alamat' => 'required',
                 'no_wa' => 'required',
-                'username' => 'required|unique:users,username',
                 'email' => 'required|email|unique:users,email',
-                'password' => 'required',
                 'konfirmasi_password' => 'required|same:password',
                 'kebutuhan_akun' => 'required',
                 'judul_kebutuhan' => 'required',
@@ -89,13 +87,10 @@ class LoginController extends Controller
             }
         } else {
             $arrayValidate = [
-                'jenis_akun' => 'required',
                 'nama_depan' => 'required',
                 'nama_belakang' => 'required',
                 'card_identity_number' => 'required',
-                'username' => 'required|unique:users,username',
                 'email' => 'required|email|unique:users,email',
-                'password' => 'required',
                 'konfirmasi_password' => 'required|same:password',
                 'kebutuhan_akun_eng' => 'required',
                 'judul_kebutuhan_eng' => 'required',
@@ -104,9 +99,24 @@ class LoginController extends Controller
             $arrayMessage = [];
         }
 
+        $arrayValidate['jenis_akun'] = 'required|string|in:umum,pelajar,institusi,public,writer,graduate';
+        $arrayValidate['password'] = 'required|string';
+        $arrayValidate['username'] = 'required|string|max:255|unique:users,username';
+        $arrayMessage += [
+            'jenis_akun.in' => 'Pilih jenis akun yang tersedia.',
+            'jenis_akun.required' => 'Pilih jenis akun terlebih dahulu.',
+            'username.unique' => 'Username sudah digunakan.',
+            'email.unique' => 'Email sudah terdaftar. Silakan masuk atau gunakan email lain.',
+            'email.email' => 'Format email tidak valid.',
+        ];
+
         $validator = Validator::make($request->all(), $arrayValidate, $arrayMessage);
         if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
+            if ($request->expectsJson()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            return back()->withErrors($validator);
         }
 
         $user = new User();
@@ -147,31 +157,60 @@ class LoginController extends Controller
             
         }
         $user->jenis_akun = $jenisAkun;
-        $user->syncRoles('Umum');
-        $user->save();
-        //return redirect()->route('register')->with('success', 'Akun berhasil dibuat, silahkan login');
-        return response()->json([
-            'success' => true,
-            'message' => 'Akun berhasil dibuat, silakan login.',
-            'redirect_url' => route('register')
-        ], 200);
+        try {
+            DB::transaction(function () use ($user) {
+                if (!$user->save()) {
+                    throw new \RuntimeException('Penyimpanan akun dibatalkan.');
+                }
+                $user->assignRole('Umum');
+            });
+        } catch (\Spatie\Permission\Exceptions\RoleDoesNotExist $exception) {
+            report($exception);
+            return response()->json(['code' => 'registration_role_missing'], 503);
+        }
+
+        $message = 'Pendaftaran berhasil. Silakan tunggu verifikasi admin sebelum masuk.';
+
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => $message])
+            : redirect()->route('register')->with('success', $message);
     }
 
     public function login(Request $request)
     {
-        $request->validate([
+        $validator = Validator::make($request->all(), [
             'email' => 'required|email',
-            'password' => 'required',
-            // 'g-recaptcha-response' => 'required|recaptchav3:register,0.5'
+            'password' => 'required|string',
+        ], [
+            'email.required' => 'Masukkan email.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Masukkan kata sandi.',
         ]);
 
-        $credentials = $request->only('email', 'password');
+        if ($validator->fails()) {
+            $errors = $validator->errors();
+        } else {
+            $inactive = false;
+            $credentials = $request->only('email', 'password');
+            // Only reveal activation status after a successful password check.
+            if (Auth::attemptWhen($credentials, function (User $user) use (&$inactive) {
+                $inactive = (string) $user->is_active === '0';
+                return !$inactive;
+            })) {
+                $request->session()->regenerate();
 
-        if (auth()->attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->route('homepage');
+                return $request->expectsJson()
+                    ? response()->json(['success' => true, 'redirect_url' => route('homepage')])
+                    : redirect()->route('homepage');
+            }
+
+            $errors = ['email' => [$inactive
+                ? 'Akun belum aktif. Silakan hubungi admin untuk verifikasi.'
+                : 'Email atau kata sandi salah.']];
         }
 
-        return redirect()->back()->with('error', 'Username atau password salah!');
+        return $request->expectsJson()
+            ? response()->json(['errors' => $errors], 422)
+            : redirect()->route('login')->withErrors($errors)->onlyInput('email');
     }
 }
