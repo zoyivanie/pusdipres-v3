@@ -3,44 +3,209 @@
   const stories = [...document.querySelectorAll('[data-story]')];
   const toc = [...document.querySelectorAll('.pf-toc-link')];
   const collection = document.getElementById('pf-collection-items');
-  let activeStory = '';
-  function showImage(src, caption) {
+  if (collection && stories.length) {
     const dialog = document.getElementById('pf-image-dialog');
-    document.getElementById('pf-full-image').src = src;
-    document.getElementById('pf-full-image').alt = caption;
-    document.getElementById('pf-image-caption').textContent = caption;
-    if (!dialog.open) dialog.showModal();
-  }
-  function selectStory(section) {
-    if (!section || section.id === activeStory || !collection) return;
-    activeStory = section.id;
-    toc.forEach(a => a.setAttribute('aria-current', String(a.dataset.section === section.id)));
-    document.getElementById('pf-collection-title').textContent = section.dataset.title;
-    collection.replaceChildren();
-    const images = [...section.querySelectorAll('.pf-story-body img')];
-    const documents = [...section.querySelectorAll('[data-collection]')];
-    images.forEach((image, index) => {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'pf-collection-card';
-      const thumbnail = document.createElement('img'); thumbnail.src = image.currentSrc || image.src; thumbnail.alt = image.alt || `Arsip ${index + 1}`; thumbnail.loading = 'lazy';
-      const caption = document.createElement('span'); caption.textContent = image.alt || `Arsip gambar ${index + 1}`;
-      button.append(thumbnail, caption);button.addEventListener('click', () => showImage(thumbnail.src, caption.textContent));collection.append(button);
+    const preview = document.getElementById('pf-preview');
+    const source = document.querySelector('.pf-toc .pf-source');
+    const mobile = matchMedia('(max-width: 900px)');
+    const element = (tag, text, cls) => {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    };
+
+    function webUrl(value) {
+      if (!value?.trim()) return null;
+      try {
+        const url = new URL(value, document.baseURI);
+        return ['http:', 'https:'].includes(url.protocol) ? url : null;
+      } catch { return null; }
+    }
+
+    function openPreview(record) {
+      const {kind, title, url} = record;
+      const media = element(kind === 'pdf' ? 'iframe' : kind);
+      if (kind === 'img') {
+        media.id = 'pf-full-image';
+        media.alt = title;
+      } else if (kind === 'pdf') {
+        media.title = title;
+      } else {
+        media.controls = true;
+        media.preload = 'metadata';
+      }
+      media.addEventListener('error', () => {
+        preview.replaceChildren(element('p', 'Pratinjau tidak tersedia. Coba buka berkas di tab baru.'));
+      });
+      document.getElementById('pf-open-file').hidden = url.startsWith('data:');
+      media.src = url;
+      preview.replaceChildren(media);
+      document.getElementById('pf-image-caption').textContent = title;
+      document.getElementById('pf-open-file').href = record.file || url;
+      dialog.showModal();
+    }
+    dialog.addEventListener('close', () => {
+      preview.querySelectorAll('audio,video').forEach(player => player.pause());
+      preview.replaceChildren();
     });
-    documents.forEach(documentLink => { const link=document.createElement('a');link.href=documentLink.href;link.target='_blank';link.rel='noopener';link.className='pf-collection-card';link.textContent=documentLink.textContent;collection.append(link); });
-    if (!images.length && !documents.length) { const empty=document.createElement('p');empty.className='pf-collection-empty';empty.textContent='Belum ada koleksi terlampir pada bagian ini.';collection.append(empty); }
-  }
-  if (stories.length) {
-    selectStory(stories.find(s => '#'+s.id === location.hash) || stories[0]);
-    toc.forEach(link => link.addEventListener('click', () => selectStory(document.getElementById(link.dataset.section))));
+
+    function readRecord(node, section) {
+      const figure = node.closest('figure');
+      const meta = {...figure?.dataset, ...node.dataset};
+      // Read labelled caption lines when the editor did not supply data attributes.
+      const caption = figure?.querySelector('figcaption');
+      const lines = caption?.innerText?.split(/\n|\s*\|\s*/) || [];
+      const fields = {'id':'arsipId','kode arsip':'kodeArsip','pencipta':'pencipta','pengelola':'pengelola',
+        'sumber':'sumber','source':'sumber','tanggal':'tanggal','format/jenis':'format','jenis arsip':'jenis'};
+      const description = [];
+      for (const line of lines) {
+        const colon = line.indexOf(':');
+        const field = colon > 0 && fields[line.slice(0, colon).trim().toLowerCase()];
+        if (typeof field === 'string') meta[field] ||= line.slice(colon + 1).trim();
+        else description.push(line.trim());
+      }
+      const raw = node.getAttribute('href') || node.getAttribute('src') ||
+        node.querySelector('source[src]')?.getAttribute('src') || node.getAttribute('data');
+      const inlinePhoto = node.matches('img') && /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(raw);
+      const url = inlinePhoto ? new URL(raw) : webUrl(raw);
+      if (!url || raw.startsWith('#')) return;
+      const ext = inlinePhoto ? '' : url.pathname.split('.').pop().toLowerCase();
+      const label = meta.title || node.title || node.textContent.trim() ||
+        description.join(' ').trim() || node.alt || '';
+      const hint = [meta.collection, label, inlinePhoto ? '' : url.pathname].join(' ');
+      let kind = 'link', type;
+      if (meta.collection === 'Linimasa') type = 'Linimasa';
+      else if (meta.collection === 'Dokumen' || ext === 'pdf' || /page-flipbook/.test(url.pathname) || node.type === 'application/pdf') {
+        kind = 'pdf';
+        type = /notula|risalah/i.test(hint) ? 'Notula resmi' : 'Dokumen PDF';
+      } else if (node.matches('audio') || /^(mp3|wav|m4a|aac|oga|ogg|flac)$/.test(ext)) {
+        kind = 'audio';
+        type = /pidato/i.test(hint) ? 'Rekaman pidato' : 'Rekaman audio';
+      } else if (node.matches('video') || /^(mp4|webm|mov|ogv)$/.test(ext)) {
+        kind = 'video';
+        type = 'Rekaman video';
+      } else if (/pameran|virtual tour|exhibition/i.test(hint) && !node.matches('img')) type = 'Pameran virtual';
+      else if (node.matches('img') || /^(jpe?g|png|webp|gif|avif)$/.test(ext)) {
+        kind = 'img';
+        type = 'Foto bersejarah';
+      } else if (/(^|\.)(youtube(-nocookie)?\.com|youtu\.be|vimeo\.com)$/.test(url.hostname)) type = 'Rekaman video';
+      else if (/arsip|khazanah|inventaris|katalog|notula|dokumen/i.test(hint) || meta.collection || node.matches('iframe')) type = 'Sumber arsip';
+      else return;
+
+      return {
+        kind, type: meta.jenis || type, url: url.href, file: webUrl(meta.file)?.href,
+        title: label || type + ' · ' + section.dataset.title, meta
+      };
+    }
+
+    function entries(section) {
+      const records = new Map();
+      const nodes = section.querySelectorAll('.pf-story-body :is(img,a[href],audio,video,iframe,embed,object), a[data-collection]');
+      for (const node of nodes) {
+        if (node.closest('audio,video,object') && !node.matches('audio,video,object')) continue;
+        const record = readRecord(node, section);
+        if (!record) continue;
+        if (node.matches('img') && node.closest('a[href]') && readRecord(node.closest('a'), section)) continue;
+        const key = record.file || record.url;
+        if (!records.has(key)) records.set(key, record);
+        if (node.matches('img') && !node.closest('a,button')) {
+          node.tabIndex = 0;
+          node.setAttribute('role', 'button');
+          node.setAttribute('aria-label', 'Perbesar ' + record.title);
+          node.addEventListener('click', () => openPreview(record));
+          node.addEventListener('keydown', event => {
+            if (['Enter', ' '].includes(event.key)) {
+              event.preventDefault();
+              openPreview(record);
+            }
+          });
+        }
+      }
+      return [...records.values()];
+    }
+
+    function link(url, title) {
+      const anchor = element('a', title);
+      anchor.href = url;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      return anchor;
+    }
+
+    function card(record, section) {
+      const meta = record?.meta || {};
+      const item = element('div', '', 'pf-collection-card');
+      item.dataset.kind = record?.kind || 'empty';
+      const header = element('div', '', 'pf-record-head');
+      header.append(element('span', record?.type || section.dataset.title));
+      if (meta.arsipId || meta.kodeArsip) header.append(element('small', 'ID: ' + (meta.arsipId || meta.kodeArsip)));
+      const title = element('h3', record?.title || 'Maaf, arsip ini belum tersedia.');
+      if (!record) item.classList.add('pf-collection-empty');
+      const details = element('dl');
+      const rows = [['Pencipta', meta.pencipta], ['Pengelola', meta.pengelola]];
+      if (meta.tanggal) rows.push(['Tanggal', meta.tanggal]);
+      if (meta.format) rows.push(['Format/Jenis', meta.format]);
+      if (meta.sumber || !meta.format) rows.push(['Sumber', meta.sumber]);
+      for (const [key, value] of rows) details.append(element('dt', key + ':'), element('dd', value || 'Tidak tersedia'));
+      const actions = element('div', '', 'pf-record-actions');
+      if (record && record.kind !== 'link') {
+        const labels = {img:'Lihat foto', pdf:'Baca PDF', audio:'Putar audio', video:'Putar video'};
+        const button = element('button', labels[record.kind]);
+        button.type = 'button';
+        button.setAttribute('aria-label', labels[record.kind] + ' — ' + record.title);
+        button.addEventListener('click', () => openPreview(record));
+        actions.append(button);
+      }
+      if (record?.kind === 'link') actions.append(link(record.url, 'Buka ' + record.type.toLowerCase() + ' →'));
+      else if (source) actions.append(link(webUrl(meta.khazanah)?.href || source.href, meta.khazanah ? 'Detail Khazanah →' : 'Sumber Khazanah →'));
+      item.append(header, title, details, actions);
+      return item;
+    }
+
+    const groups = stories.map(section => {
+      const records = entries(section);
+      const disclosure = element('details', '', 'pf-local-collection');
+      disclosure.append(element('summary', 'Koleksi arsip (' + records.length + ')'));
+      section.append(disclosure);
+      const cards = (records.length ? records : [null]).map(record => card(record, section));
+      return {section, disclosure, cards};
+    });
+    let active;
+    function select(group, force = false) {
+      if (!group || (!force && active === group)) return;
+      active = group;
+      const {section, cards} = group;
+      toc.forEach(a => a.setAttribute('aria-current', String(a.dataset.section === section.id)));
+      document.getElementById('pf-collection-title').textContent = section.dataset.title;
+      if (!mobile.matches) {
+        collection.replaceChildren(...cards);
+        collection.closest('aside').scrollTop = 0;
+      }
+    }
+    function layout() {
+      if (mobile.matches) groups.forEach(g => g.disclosure.append(...g.cards));
+      select(active || groups.find(g => '#' + g.section.id === location.hash) || groups[0], true);
+    }
+    layout();
+    mobile.addEventListener('change', layout);
+    toc.forEach(anchor => anchor.addEventListener('click', () => {
+      select(groups.find(g => g.section.id === anchor.dataset.section));
+    }));
     let queued = false;
     addEventListener('scroll', () => {
-      if (queued) return;queued = true;
+      if (queued) return;
+      queued = true;
       requestAnimationFrame(() => {
-        queued = false;let current = stories[0];
-        for (const section of stories) { if (section.getBoundingClientRect().top <= 160) current = section; else break; }
-        selectStory(current);
+        queued = false;
+        let current = groups[0];
+        for (const group of groups) {
+          if (group.section.getBoundingClientRect().top > 32) break;
+          current = group;
+        }
+        select(current);
       });
-    }, { passive: true });
-    document.querySelectorAll('.pf-story-body img').forEach(img => { img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label',img.alt ? `Perbesar: ${img.alt}` : 'Perbesar gambar arsip');img.addEventListener('click',()=>showImage(img.src,img.alt || 'Gambar arsip'));img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showImage(img.src,img.alt || 'Gambar arsip');}}); });
+    }, {passive: true});
   }
   const calendar = document.getElementById('pf-calendar');
   if (calendar) {
